@@ -1,0 +1,764 @@
+% Counting independent transversals at twice the maximum degree. Compile twice with pdfLaTeX.
+% Fonts: TeX Gyre Pagella (newpx), Source Sans Pro. No external figures or shell escape.
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\makeatletter
+\newcommand*{\SourceSansPro@scale}{0.94}
+\makeatother
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  pdfauthor={Sinity},pdftitle={Counting independent transversals at twice the maximum degree},
+  pdfsubject={Lower bounds for the number of independent transversals, with Lean verification and computer-assisted proofs},
+  pdfkeywords={independent transversals, counting, maximum degree, Lean, Mathlib, computer-assisted proof}}
+\urlstyle{same}
+\definecolor{lacquer}{HTML}{994925}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{amber}{HTML}{FFF4DC}
+\definecolor{lilac}{HTML}{ECE8F4}
+\newcommand{\pmark}{\hfill\textcolor{jade}{$\blacksquare$}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\renewcommand{\baselinestretch}{1.04}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=7500
+\raggedbottom
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{GRAPH THEORY}}
+\fancyhead[R]{\masthead{Counting independent transversals}}
+\fancyfoot[L]{\masthead{\hyperref[lean]{Lean verification}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\hyperref[assisted]{Computer-assisted results}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}21 December 2026}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{
+  \fancyhead[L]{\color{jade}\smallcapline{GRAPH THEORY}}
+  \fancyhead[R]{\masthead{Version 1\enspace\textcolor{thinrule}{/}\enspace 21 December 2026}}
+}
+
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+\makeatother
+\newcommand{\parttitle}[2]{%
+  \Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\pdfbookmark[1]{#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\nobreak}
+\newcommand{\entry}[2]{\par\noindent\hangindent=3.3em\hangafter=1%
+  \makebox[3.3em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+
+\newcommand{\lean}[1]{\leavevmode{\color{jade}\ttfamily\detokenize{#1}}}
+\newcommand{\stitle}[2]{\parttitle{#1}{#2}}
+\newcommand{\lead}[1]{\par\noindent{\color{ink}\bfseries #1}\enspace}
+\newcommand{\thm}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Theorem #1}\enspace{\small(\lean{#2})}\enspace\itshape}
+\newcommand{\lem}[2]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{ink}\bfseries Lemma #1}\enspace{\small(\lean{#2})}\enspace\itshape}
+\newcommand{\cathm}[1]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{lacquer}\bfseries Computer-assisted theorem #1}\enspace\itshape}
+\newcommand{\wthm}[1]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{lacquer}\bfseries Theorem #1}\enspace{\small\upshape\color{lacquer}(written proof, not formalized)}\enspace\itshape}
+\newcommand{\obs}[1]{\par\Needspace{3\baselineskip}\addvspace{3pt}\noindent{\color{muted}\bfseries #1}\enspace}
+\newcommand{\upr}{\upshape\par}
+\newcommand{\pf}{\par\noindent{\color{muted}\sffamily\bfseries Proof.}\enspace}
+\newcommand{\pfs}{\par\noindent{\color{muted}\sffamily\bfseries Proof sketch.}\enspace}
+\renewcommand{\cite}[1]{\textcolor{jade}{[#1]}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\IT}{\operatorname{IT}}
+
+\begin{document}
+\color{bodyink}
+\thispagestyle{opening}
+\pdfbookmark[0]{Counting independent transversals at twice the maximum degree}{title}
+{\fontsize{25}{30}\selectfont\bfseries\color{ink}Counting independent transversals\\[-1pt]at twice the maximum degree\par}
+\vspace{6pt}
+{\large Sinity\par}
+{\color{muted}\small Directed by Sinity. AI systems developed the proofs, the Lean formalization, the computations and the text. No human mathematical review.\par}
+\vspace{8pt}
+\hairline
+\vspace{9pt}
+
+{\small
+\lead{Abstract.}
+Partition the vertices of a graph of maximum degree $d$ into $n$ parts of
+size $2d$. Haxell's theorem gives an independent transversal; Cames van
+Batenburg, Haxell, Kang and Wdowinski conjecture that there are at least
+$2d^n$, the number attained by a ring of complete bipartite links. We prove
+in Lean~4 with Mathlib that there are always at least $(d/20)^n$, even inside
+every component of the reconfiguration graph under single-part changes.
+Lean also verifies the sharp bound $2d^n$ when every vertex has at most
+$\delta d$ neighbours in each other part, for an absolute $\delta>0$, and
+when every part contains $d$ vertices that are independent across parts. For
+$d=2$ we give a computer-assisted proof of the sharp bound $2^{n+1}$ for all
+$n$, with the ring as the only extremal graph for $n\ge3$. Lean checks its
+first layer of reductions, including all $1{,}497$ deletion certificates, but
+not the whole theorem. Further computer-assisted proofs settle six parts for
+every $d$. Each result is labelled as Lean-verified, computer-assisted, or
+observed.\par}
+
+\vspace{4pt}
+{\small\color{muted}\textbf{MSC 2020:} 05C69 (primary); 05C35, 05C30, 05D40, 68V15, 68V05.\quad
+\textbf{Keywords:} independent transversal, counting, maximum degree, reconfiguration, Lean, computer-assisted proof.\par}
+
+\stitle{1}{Introduction}
+
+Choose one representative from each of $n$ groups of $2d$ people, where some
+pairs refuse to serve together and every person refuses at most $d$ others
+in total. Haxell's theorem \cite{H01} says that a compatible committee always
+exists, and $2d$ is the smallest group size that guarantees this. How many
+committees are there? Buys, Kang and Ozeki \cite{BKO} asked this question,
+and Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} made a precise
+conjecture.
+
+Formally, let $G$ be a graph of maximum degree at most $d$ whose vertex set
+is partitioned into parts $V_1,\dots,V_n$ with $|V_i|=2d$. We call the parts
+\emph{rows} and their vertices \emph{labels}. An \emph{independent
+transversal} chooses one label in every row with no two chosen labels
+adjacent. Edges inside a row never matter, and we discard them. Write $\IT(G)$
+for the number of independent transversals.
+
+\lead{Conjecture (\cite{CHKW}, Conjecture 4).}
+\emph{$\IT(G)\ge 2d^n$.}
+
+The bound would be sharp. Arrange the rows in a cycle and split each row into
+two halves of size $d$, one facing each neighbouring row. Join every pair of
+facing halves completely (Figure~1). A chosen label ``points'' to the
+neighbour its half faces, and two labels pointing at each other conflict, so
+all choices point clockwise or all point anticlockwise. That gives exactly
+$2d^n$ independent transversals for $n\ge3$. Cames van Batenburg et al.\
+proved the conjecture for $n\le3$ and a general lower bound of order
+$(2d)^{n(1/2-1/(4d-2))}$ \cite{CHKW}. Tang and Zhao \cite{TZ} study the regime
+of a fixed number of parts and large degree.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \def\R{2.9}
+  \foreach \i in {0,...,5} {
+    \pgfmathsetmacro{\a}{90-60*\i}
+    \begin{scope}[rotate=\a]
+      \fill[paper,draw=thinrule,rounded corners=5pt] (\R-0.27,-0.92) rectangle (\R+0.27,0.92);
+      \foreach \y/\n in {-0.66/a,-0.24/b,0.24/c,0.66/e} { \coordinate (r\i\n) at (\R,\y); }
+    \end{scope}
+  }
+  \foreach \i in {0,...,5} {
+    \pgfmathtruncatemacro{\j}{mod(\i+1,6)}
+    \foreach \u in {a,b} { \foreach \v in {c,e} { \draw[jade!65,line width=0.55pt] (r\i\u) -- (r\j\v); } }
+  }
+  \foreach \i in {0,...,5} {
+    \foreach \n in {a,b,c,e} { \fill[ink] (r\i\n) circle (2.2pt); }
+    \draw[lacquer,line width=0.9pt] (r\i a) circle (4.4pt);
+  }
+  \draw[-{Stealth[length=6pt]},lacquer!80,line width=0.7pt] (60:1.55) arc (60:-200:1.55);
+  \node[font=\sffamily\small,color=muted,align=center] at (0,0) {$n=6$, $d=2$\\[1pt]$2d^n=128$};
+\end{tikzpicture}
+\end{center}
+{\small\sffamily\color{muted}\textcolor{jade}{\bfseries Figure 1.}\enspace The ring for $n=6$, $d=2$. Each row (shaded) is split into a half facing its clockwise neighbour and a half facing its anticlockwise neighbour; facing halves are joined completely. The circled labels form one of the $2d^n$ independent transversals: every choice points clockwise.\par}
+
+\subsection*{Results}
+
+The table separates what is verified by the Lean kernel, what rests on
+exact computer checks combined with written arguments, and what is only
+observed. Lean names refer to the repository (Section~\hyperref[lean]{8}).
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright}p{0.60\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+\textsf{\textbf{Statement}} & \textsf{\textbf{Status}}\\
+\midrule
+\multicolumn{2}{@{}l}{\textcolor{jade}{\sffamily\bfseries Lean-verified}}\\
+$\IT(G)\ge(d/20)^n$, also in every reconfiguration component & Theorems 3.1, 3.2\\
+$\IT(G)\ge2d^n$ if every label has $\le\delta d$ neighbours in each other row & Theorem 4.1\\
+$\IT(G)\ge2d^n+e\,d^{n-2}$ if each row has $d$ labels independent across rows & Theorem 4.2\\
+coin inequality; elimination of a row with two choices & Theorem 4.3, Lemma 4.4\\
+$d=2$: $n\le3$; rings are sharp; deletion inequality; $1{,}497$ certificates; one-row restriction with coverage; reduction to restricted graphs & Section 5.3\\
+a label that extends in fewer than $d^{n-1}$ ways & Theorem 6.1\\
+\midrule
+\multicolumn{2}{@{}l}{\textcolor{lacquer}{\sffamily\bfseries Computer-assisted (exact checks and written arguments)}}\\
+$d=2$: $\IT(G)\ge2^{n+1}$ for all $n$; equality only for rings ($n\ge3$) & Theorem 5.1\\
+$d=2$, $n\le8$: a second, independent proof & Theorem 7.2\\
+$n=6$, all $d$: $\IT(G)\ge2d^6$ with equality only for rings & Theorem 7.1\\
+\midrule
+\multicolumn{2}{@{}l}{\textcolor{muted}{\sffamily\bfseries Written proofs only, and observations}}\\
+asymptotic base $4d/e$ under a row-average degree condition & Section 7.3\\
+second-smallest counts; an inequality of another author & Section 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The uniform bound has the right exponent $n$ with an absolute constant, for
+any relation between $n$ and $d$; previously known general bounds have
+exponent about $n/2$. The base $d/20$ is far from the conjectured base $d$,
+but the bound holds for any \emph{closed} family of partial
+transversals, which is what makes it work inside reconfiguration components.
+
+For $d=2$ the conjecture reads $\IT(G)\ge2^{n+1}$. Theorem~5.1 settles it, but
+the proof is a chain of ten finite case analyses. We formalized the parts of
+the first layer for which the formal statement is reasonably small: the
+deletion inequality that drives every reduction, a kernel-evaluated checker
+with a soundness proof, all exported deletion certificates and the complete
+case analysis for deleting one row. The remaining coverage arguments, the
+counting certificates for $4\le n\le12$, the entropy bound for $n\ge13$ and the
+equality classification are \emph{not} formalized. Section~\hyperref[sec:d2lean]{5.3}
+draws the line precisely and names the bottleneck.
+
+\stitle{2}{Setting}
+
+Throughout, $G$ has rows $V_1,\dots,V_n$ of $2d$ labels and maximum degree at
+most $d$, with edges inside rows discarded; this only weakens the degree
+hypothesis. In Lean the rows are \lean{Fin n} and the labels
+\lean{Fin n}${}\times{}$\lean{Fin (2*d)}. The statements in the catalogue's terms use the
+definitions \lean{degree} and \lean{transversalCount} copied verbatim from the
+Left to Solve formalization \cite{LTS} of the conjecture.
+
+A \emph{state} chooses at most one label in some of the rows. A label is
+\emph{free} at a state if it has no chosen neighbour. Writing a free label into
+its row replaces the previous choice there. A family of states is
+\emph{closed} if it is stable under all such writes. The full independent
+transversals reachable from one of them by single writes form a closed family,
+as do all partial independent transversals together. The \emph{reconfiguration
+graph} has the independent transversals as vertices, joined when they differ in
+one row.
+
+\stitle{3}{A uniform count}
+
+\thm{3.1}{Transversals.uniform_count}
+Let $n,d\ge1$. Every graph of maximum degree at most $d$ with $n$ rows of $2d$
+labels has at least $(d/20)^n$ independent transversals.\upr
+
+\thm{3.2}{Transversals.component_count}
+The same lower bound holds for the number of independent transversals in every
+component of the reconfiguration graph.\upr
+
+Both follow from one statement about a nonempty closed family $\mathcal F$ of
+states: it contains at least $(d/20)^n$ full states. Lean also proves that a
+nonempty closed family contains a full state (\lean{Transversals.full_exists}),
+which is Haxell's theorem \cite{H01} for closed families. Here is the
+structure of the proof; the Lean modules are named in brackets.
+
+\lead{1. An obstruction.} \textup{[\lean{Obstruction}]} Fix a state $X$ in a
+closed family and a set $P$ of \emph{marked} labels. Some state $Y$ of the
+family with $Y\setminus P\subseteq X$ admits a row set $S$ and label sets
+$U\subseteq X$, $T\subseteq P$ with $|U\cup T|+h\le2|S|$, where $h$ counts the
+rows without a marked choice in $Y$, such that every marked label on the rows of
+$S$ has a neighbour in $U\cup T$. In particular at least $dh$ unmarked labels on
+$S$ have no neighbour in $U\cup T$. This is a static form of the alternating
+tree argument of Haxell and of Aharoni and Berger \cite{AB}. Marking every
+label gives $h=0$, hence a full state.
+
+\lead{2. Counting agreements.} \textup{[\lean{MeanFree}, \lean{LayerReverse},
+\lean{Start}]} Fix $X\in\mathcal F$ and let $A_k$ count pairs (state, $k$-subset
+of $X$ contained in it). A double-counting argument, in which one helper row may
+change its choice, gives
+\[
+d(3k-n)A_k\le3(n-k+1)A_{k-1},\qquad 1\le k\le n.
+\]
+Iterating down from $A_n=1$ controls the states agreeing with $X$ on about two
+thirds of the rows.
+
+\lead{3. A random palette.} \textup{[\lean{Union}, \lean{Rates}]} Mark each
+label independently with probability $p_j=1-e^{-a_j/(2d)}$, $a_j=180\cdot3^j$.
+By the obstruction and a union bound over its at most $4^n$ supports, with
+probability at least $1-2^{-j}/6$ some state of $\mathcal F$ leaves at most a
+$3^{-1}2^{-j-1}$ fraction of rows unmarked while agreeing with $X$ elsewhere.
+
+\lead{4. Combining scales.} \textup{[\lean{Iteration}, \lean{Factor},
+\lean{Uniform}]} A weighted version of step~2, applied along $d$ successive
+palettes with weights $w_v\in[0,1]$ that are reset to one on marked labels and
+divided by six elsewhere, yields
+$\tfrac23d^n\le C_n\binom nm180^m6^{\max(0,m-1)}|\mathcal F|$ with $m=\lfloor
+n/3\rfloor$ and $C_n\le 1+2n$; elementary estimates turn this into
+$|\mathcal F|\ge(d/20)^n$.
+
+\notebox{sea}{\textbf{Lean.} Theorems 3.1 and 3.2 are stated with the catalogue's
+\lean{degree} and \lean{transversalCount}; only the upper degree bound is
+assumed. A written refinement with two helper rows improves $20$ to $10$; it is
+not formalized.}
+
+\stitle{4}{The sharp count in two special cases}
+
+\thm{4.1}{Transversals.sparse_count}
+There is an absolute constant $\delta>0$ such that for all $n,d\ge1$: if $G$
+has maximum degree at most $d$ and every label has at most $\delta d$ neighbours
+in each row other than its own, then $\IT(G)\ge2d^n$.\upr
+
+\pfs The proof samples. Choose $m$ \emph{slots} per row and fill each slot
+independently with a uniform label of its row, repetitions allowed; slots
+conflict when their labels do. Call a partial sample \emph{good} if every slot
+has at most $m\deg(v)/r+\eta m$ sampled neighbours in total and at most
+$m\ell/r+\eta m$ in any one row, where $r=2d$, $\ell$ is the local degree and
+$\eta=m^{-1/4}$. An induction over the slots shows that inserting one slot
+loses at most a factor $e^{-1/m^2}$ of the probability of being good. The key
+point is to charge each failure to an actual sampled edge, which removes any
+dependence on $n$ and $r$ [\lean{SampleControl}, \lean{SampleAlarm},
+\lean{SampleMass}]. A good sample is a graph with small relative local degree, for
+which a batch argument with a conditional moment bound in the style of the
+local lemma counts its independent transversals [\lean{Condition},
+\lean{LoadMoment}, \lean{BatchCount}]; transversals of slots transfer exactly
+to the original count [\lean{SampleCount}]. The formal proof uses deliberately
+conservative parameters ($m=2D$ with $D=10^{64}$), giving a cutoff
+$\delta=1/(2\cdot10^{32})$.\pmark
+
+\thm{4.2}{Transversals.independent_half_count}
+Suppose every row $V_i$ contains a set $A_i$ of $d$ labels and no two labels in
+different sets $A_i,A_j$ are adjacent. Then $\IT(G)\ge2d^n$. More precisely
+\textup{(\lean{Transversals.Half.with_correction})},
+$\IT(G)\ge2d^n+e\,d^{n-2}$, where $e$ is the number of edges between labels
+outside $\bigcup A_i$ in different rows.\upr
+
+\pf Let $B_i=V_i\setminus A_i$. Choosing entirely in the $A_i$ gives $d^n$
+transversals. Choosing exactly one label in some $B_i$ and the rest in the $A_j$
+gives $nd^n$ candidates, and choosing entirely in the $B_i$ gives $d^n$
+candidates. A candidate of the second kind fails only through an edge from its
+$B$-label to some $A_j$; a candidate of the third kind fails only through an
+edge inside $\bigcup B_i$. Summing degrees over the labels of $\bigcup B_i$
+shows that $2e+w\le nd^2$, where $w$ counts edges between $\bigcup A_i$ and
+$\bigcup B_i$, and each such edge kills at most $d^{n-2}$ candidates. The union
+bound gives $\IT(G)\ge d^n+(nd^n-wd^{n-2})+(d^n-e\,d^{n-2})\ge2d^n+e\,d^{n-2}$
+for $n\ge2$; $n=1$ is immediate.\pmark
+
+The next inequality drives a reduction that removes rows with two choices. Give
+every label a mass, so that each row has mass two, and replace edges by
+conflict probabilities $t_{uv}\in[0,1]$ with $\sum_v m_vt_{uv}\le1$ at every
+$u$. The weighted count $Z$ sums, over transversals, the product of the masses
+and of the factors $1-t_{uv}$; for a graph with masses $1/d$ the sharp target is
+$Z\ge2$.
+
+\thm{4.3}{Transversals.coins}
+If $a_i,b_i\ge0$ and $a_i+b_i\le1$ for $i\in s$, then
+\[
+\prod_{\{i,j\}\subseteq s}\bigl(1-a_ib_j-b_ia_j\bigr)\le\prod_{i\in s}(1-a_i)+\prod_{i\in s}(1-b_i).
+\]\upr
+
+In probabilistic terms: independent coins that land heads with probability
+$a_i$ and tails with probability $b_i$ all agree at least as often as the
+product of their pairwise agreement probabilities. The written proof reduces to
+$a_i+b_i=1$ by convexity and contracts pairs of coins; the Lean proof is an
+algebraic contraction argument.
+
+\lem{4.4}{Transversals.Elimination.eliminate}
+Let one row have two choices $p,q$ of mass one. Remove it and replace every
+remaining pair $x,y$ in distinct rows by $1-t'_{xy}=(1-t_{xy})(1-a_xb_y-b_xa_y)$,
+where $a_x=t_{xp}$ and $b_x=t_{xq}$. The new instance is valid, its degrees
+stay at most one, and its weighted count does not exceed the original one.\upr
+
+Theorem~4.3 gives the count, and $\sum_ym_y(a_xb_y+b_xa_y)\le a_x+b_x$ is exactly
+the degree released at $x$. Section~7.3 records the graph consequences, which
+use further written arguments.
+
+\stitle{5}{Maximum degree two}
+
+For $d=2$ each row has four labels and the conjecture reads $\IT(G)\ge2^{n+1}$.
+
+\cathm{5.1}
+Let $n\ge1$ and let $G$ have $n$ rows of four labels and maximum degree at most
+two. Then $\IT(G)\ge2^{n+1}$. For $n\ge3$ equality holds only for the ring.\upr
+
+\notebox{amber}{\textbf{Status.} Theorem~5.1 is a computer-assisted result: ten
+exact finite checks in Python, linked by written case analyses. It is
+\emph{not} proved in Lean. Section~\hyperref[sec:d2lean]{5.3} lists the
+components that are. Two AI reviewers read the written arguments and found no
+gap; neither review is a verification.}
+
+\subsection*{5.1\quad Removing rows}
+
+Consider a counterexample with as few rows as possible. One row is trivial; for
+two rows there are at most eight edges, each killing one of the $16$ choices; for
+three rows there are at most twelve edges, each killing four of the $64$
+choices. So $n\ge4$.
+
+Delete a set $D$ of $k\le3$ rows. Outside labels lose some edges into $D$; add
+new edges among them, each label gaining at most what it lost, according to a
+fixed probability distribution on such \emph{moves}. If for every independent
+choice $x$ outside $D$ the number of completions of $x$ in $D$ is at least $2^k$
+times the probability that $x$ survives the move, then summing over $x$ gives
+\begin{equation}
+\IT(G)\ \ge\ 2^k\,\mathbb E\,\IT(G')\ \ge\ 2^k\cdot2^{n-k+1}=2^{n+1},\label{eq:del}
+\end{equation}
+by minimality applied to the smaller rewired graph $G'$. The test is local: it
+depends only on the deleted rows and the outside labels adjacent to them. Each
+such configuration, called a \emph{boundary}, either admits a certificate (a
+weighted list of moves passing the test) or is excluded from a minimal
+counterexample.
+
+An outside label with two neighbours in a row is a \emph{donor} to that row.
+Exhausting the one-, two- and three-row boundaries shows that in a minimal
+counterexample the pairs hit by donors within a row are: none, two pairs sharing
+a label, or the three pairs of a triangle; that links have at most two edges
+except for a three-edge path with a prescribed nine-cycle continuation; and
+further restrictions on blocks of such rows. Two of the later arguments sum
+\eqref{eq:del} over groups of outside choices instead of testing pointwise.
+
+\subsection*{5.2\quad Counting after the reductions, and equality}
+
+Under these restrictions a family of linear certificates over partial
+transversals gives strict bounds for $4\le n\le12$; for $n\ge13$ an entropy
+argument, revealing a uniform random independent transversal in random row
+order, gives $\log\IT(G)\ge n(\log2+0.053340)$. Both are strictly above
+$2^{n+1}$, a contradiction.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$n$ & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+bound after reductions & 76 & 124 & 271 & 573 & 1{,}136 & 1{,}948 & 2{,}197 & 4{,}214 & 9{,}275\\
+$2^{n+1}$ & 32 & 64 & 128 & 256 & 512 & 1{,}024 & 2{,}048 & 4{,}096 & 8{,}192\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For equality, a minimal non-ring extremal graph has no complete two-by-two link
+(contracting one leaves a ring that lifts back to a ring). Every move proving the
+first inequality in \eqref{eq:del} would then have to produce a ring on $n-k$
+rows; counting the old edges of such a ring shows that a move cannot add enough
+new edges, so all reductions apply and the strict bounds exclude equality.
+
+\subsection*{5.3\quad What Lean verifies}\label{sec:d2lean}
+
+The following are kernel-checked (namespace \lean{DegreeTwo}). A
+\lean{Graph R} is a symmetric conflict relation on \lean{R}${}\times{}$\lean{Fin 4} with no
+edge inside a row and at most two neighbours per label; \lean{Bound G} is
+$2^{|R|+1}\le$ \lean{count G}; \lean{MainBound} is \lean{Bound} for all graphs
+with $n\ge1$ rows.
+
+\thm{5.2}{bound_small}
+The bound holds for $1\le n\le3$.\upr
+
+\thm{5.3}{ring_sharp}
+A ring on $n\ge3$ rows has exactly $2^{n+1}$ independent transversals.\upr
+
+\thm{5.4}{Delete.deletion}
+Inequality \eqref{eq:del} in weighted form, for arbitrary graphs: if for every
+independent outside choice $2^{|D|}$ times the surviving weight is at most the
+total weight $W$ times the number of completions, then
+$2^{|D|}\sum_iw_i\IT(G_i)\le W\,\IT(G)$.\upr
+
+\thm{5.5}{Cert.sound, Cert.listed_reduction}
+A certificate checker written in core Lean is sound: if the deleted rows of $G$
+realize an abstract boundary and the checker accepts, the reduction holds. All
+$1{,}497$ exported certificates (from three of the finite checkers: $1{,}245$,
+$178$ and $74$) are accepted by kernel evaluation, so every graph realizing one
+of these boundaries reduces to fewer rows.\upr
+
+\thm{5.6}{one_row_restriction}
+If the bound holds for all graphs on the other rows and fails for $G$, then in
+every row the donors hit no pair, two distinct pairs sharing a label, or the
+three pairs of a triangle. The kernel visits all $513$ ways in which the eight
+incidence slots of a row can be shared by outside labels
+\textup{(\lean{OneRow.all_pairings})}.\upr
+
+\thm{5.7}{minimal_counterexample}
+A counterexample with fewest rows has at least four rows and satisfies the
+donor restriction in every row. Hence \lean{MainBound} follows from the bound
+for such graphs \textup{(\lean{mainBound_of_restricted})}, and \lean{MainBound}
+implies the catalogue inequality $2\cdot2^n\le$ \lean{transversalCount n 2 G}
+\textup{(\lean{catalogue_of_mainBound})}.\upr
+
+\notebox{amber}{\textbf{Not formalized.} (1) That the listed two- and
+three-row boundaries exhaust all configurations. (2) The grouped reductions.
+(3) All of Section~5.2: the counting certificates for $4\le n\le12$ and the
+entropy bound. (4) The equality classification beyond \lean{ring_sharp}.
+
+\textbf{Bottleneck.} One row has $513$ labelled slot pairings, which the kernel
+enumerates. Two rows have about $7.5\times10^7$ labelled (link, pairing)
+configurations; the Python checkers handle $28$ link classes and $1{,}125$
+boundaries only after quotienting by the $1{,}152$ symmetries of two rows. A
+formal two-row step needs that quotient (invariance of the checker under
+relabelling and a kernel-computable canonical form). Section~5.2 consists of
+linear certificates whose validity rests on per-order accounting and of a
+conditional entropy argument; neither reduces to certificate export.}
+
+\stitle{6}{A prescribed label need not extend}
+
+In the ring every label lies in exactly $d^{n-1}$ of the $2d^n$ independent
+transversals. One might hope that in every instance every label extends to at
+least $d^{n-1}$ independent transversals, which would give the conjecture by
+summing over a row. This fails already for $d=2$, $n=3$.
+
+\thm{6.1}{PinExample.counterexample}
+In the graph of Figure~2 (three rows of four labels, maximum degree two, no
+edges inside rows) the label $u$ lies in only $3<2^{3-1}$ independent
+transversals. The other labels of its row lie in $10$ each, so the total is
+$33\ge2\cdot2^3$.\upr
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.8cm]
+  \foreach \c in {0,1,2} {
+    \fill[paper,draw=thinrule,rounded corners=4pt] (3.2*\c-0.42,-0.55) rectangle (3.2*\c+0.42,3.55);
+    \node[font=\sffamily\small,color=muted] at (3.2*\c,-0.95) {row \c};
+    \coordinate (v\c3) at (3.2*\c,3);
+    \foreach \l in {0,1,2} { \coordinate (v\c\l) at (3.2*\c,2-\l); }
+  }
+  \draw[lacquer,line width=0.8pt] (v00) -- (v13);
+  \draw[lacquer,line width=0.8pt] (v00) .. controls (1.2,4.3) and (5.2,4.3) .. (v23);
+  \foreach \b in {0,1,2} { \foreach \cc in {0,1,2} {
+    \ifnum\b=\cc\else \draw[jade!75,line width=0.6pt] (v1\b) -- (v2\cc); \fi
+  }}
+  \foreach \c in {0,1,2} { \foreach \l in {0,1,2,3} { \fill[ink] (v\c\l) circle (2.3pt); } }
+  \draw[lacquer,line width=0.9pt] (v00) circle (4.5pt);
+  \node[font=\small,color=lacquer,anchor=east] at (-0.5,2) {$u$};
+  \foreach \l/\y in {3/3,0/2,1/1,2/0} { \node[font=\scriptsize\sffamily,color=muted,anchor=west] at (6.75,\y) {\l}; }
+\end{tikzpicture}
+\end{center}
+{\small\sffamily\color{muted}\textcolor{jade}{\bfseries Figure 2.}\enspace Label $u=(0,0)$ is adjacent to label $3$ of rows $1$ and $2$. Labels $0,1,2$ of row $1$ are adjacent to the two labels among $0,1,2$ of row $2$ that differ from them. Choosing $u$ forces labels among $0,1,2$ in rows $1$ and $2$; they must be equal, which leaves $3$ choices.\par}
+
+The Lean proof is a kernel evaluation over the twelve labels. The example
+suggests that any proof of the conjecture must use more than the extension
+counts of single labels.
+
+\stitle{7}{Computer-assisted results}\label{assisted}
+
+\notebox{amber}{Nothing in this section is verified in Lean. Each statement
+rests on exact integer computations (no floating point, no optimizer) together
+with written reductions that explain why the enumerations suffice. The scripts
+are in \texttt{computations/} of the repository; Section~\hyperref[sec:repro]{8.2}
+gives the commands. All three runs passed on 21 December 2026.}
+
+\subsection*{7.1\quad Six parts, every degree}
+
+\cathm{7.1}
+Let $d\ge1$. A graph of maximum degree at most $d$ with six parts of size $2d$ has
+at least $2d^6$ independent transversals, and up to relabelling only the ring
+attains this.\upr
+
+Give each label mass $1/d$ and pick one label per row uniformly at random; let
+$H$ be the graph on the six rows recording which picked labels conflict. Then
+$\IT(G)/d^6=64\Pr(H\text{ empty})$. Inclusion--exclusion over small subgraphs of
+$H$, together with linear inequalities between the expected counts of matchings,
+wedges, triangles, stars and paths of $H$, reduces the claim to a finite family
+of polytopes and quadratic forms; the verifier checks their vertices and
+certificates in exact arithmetic. The calculation does not depend on $d$. The
+approach builds on BeiningWu's four- and five-part arguments \cite{BW}.
+Script: \texttt{computations/six-parts/verify.py} (Python with NumPy).
+
+\subsection*{7.2\quad Degree two through eight parts}
+
+\cathm{7.2}
+For $d=2$ and $1\le n\le8$, $\IT(G)\ge2^{n+1}$, with equality for $3\le n\le8$ only
+for the ring.\upr
+
+This is a second proof, independent of Section~5, for small $n$. It reduces to
+maximal graphs without complete two-by-two links and with at least five edges at
+every row, then bounds the alternating matching sum of the conflict graph on a
+trial selection. Two exact checks cover all $119$ shapes and
+$27{,}332{,}973$ matrix tests. Scripts: \texttt{computations/eight-rows/run.py}
+(Python and a C++20 compiler).
+
+\subsection*{7.3\quad Consequences with written proofs}
+
+The following are proved on paper and use the computer-assisted results or
+unformalized arguments; they are \emph{not} Lean-verified.
+
+\wthm{7.3}
+Under the hypotheses of Theorem~5.1 with rows of sizes $r_i\ge4$,
+$\IT(G)\ge2^{n+1}\prod_i(r_i/4)$; and for even $d$, if each row of $2d$ labels is
+split into four classes of size $d/2$ each meeting at most two other classes, then
+$\IT(G)\ge2d^n$.\upr
+
+\wthm{7.4}
+If all but at most six rows can be split into two halves of size $d$ such
+that within each half the neighbourhoods are nested by inclusion, then $\IT(G)\ge2d^n$.\upr
+
+The proof merges each nested half into one choice of mass one (Harris's
+inequality shows that this does not increase $Z$), eliminates these rows with
+Lemma~4.4, realizes the resulting rational fractional instance by a random cyclic
+blow-up, and applies the six-part Theorem~7.1, so it is computer-assisted.
+
+\wthm{7.5}
+Fix $c>1$. If $r/d\to c$ and the local degree is $o(d)$, where $d$ bounds the
+average degree in every row of size $r$, then
+$\IT(G)\ge\bigl[d\,e^{I(c)-o(1)}\bigr]^n$ uniformly in $n$, with
+$I(c)=c\log c-(c-1)\log(c-1)-1$. The base is best possible, and at $c=2$ it
+equals $4d/e$.\upr
+
+Lean verifies the conditional avoidance and moment bounds used in its proof,
+not the asymptotic statement; they are \lean{avoidance_bound} and
+\lean{exists_load_rate} in the namespace \lean{Transversals.Batch}. Related existence results under average and local degree
+conditions are due to Glock and Sudakov \cite{GS} and Kang and Kelly \cite{KK};
+repeated halving appears in Loh and Sudakov \cite{LS}.
+
+\stitle{8}{Lean verification and reproduction}\label{lean}
+
+The formalization uses Lean~4.37.1 and Mathlib~4.37.1 \cite{ML} with a
+pinned manifest; every file is a Lean module. \texttt{Challenge.lean} states the
+twelve theorems checked by Comparator, with \texttt{sorry}, and the definitions
+they use, copied verbatim; the module tree \texttt{IndependentTransversals}
+proves them and prints the axiom report for all theorems below.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright}p{0.50\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\toprule
+\textsf{\textbf{Lean name}} & \textsf{\textbf{Statement in this paper}}\\
+\midrule
+\lean{Transversals.uniform_count}$^{*}$, \lean{component_count}$^{*}$, \lean{full_exists} & Theorems 3.1, 3.2; existence\\
+\lean{Transversals.sparse_count}$^{*}$ & Theorem 4.1\\
+\lean{Transversals.independent_half_count}$^{*}$, \lean{Half.with_correction} & Theorem 4.2\\
+\lean{Transversals.coins}$^{*}$, \lean{Elimination.eliminate} & Theorem 4.3, Lemma 4.4\\
+\lean{Transversals.Batch.avoidance_bound}, \lean{exists_load_rate} & bounds used for Theorem 7.5\\
+\lean{Transversals.Switch.product_bound}, \lean{exists_product_bound} & a product bound for simultaneous switches\\
+\lean{DegreeTwo.bound_small}$^{*}$, \lean{ring_sharp}$^{*}$ & Theorems 5.2, 5.3\\
+\lean{DegreeTwo.Delete.deletion} & Theorem 5.4\\
+\lean{DegreeTwo.Cert.sound}, \lean{listed_ok}, \lean{listed_reduction} & Theorem 5.5\\
+\lean{DegreeTwo.one_row_restriction}$^{*}$, \lean{OneRow.all_pairings} & Theorem 5.6\\
+\lean{DegreeTwo.minimal_counterexample}$^{*}$, \lean{mainBound_of_restricted}$^{*}$, \lean{catalogue_of_mainBound}$^{*}$ & Theorem 5.7\\
+\lean{PinExample.counterexample}$^{*}$ & Theorem 6.1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Starred theorems are restated in \texttt{Challenge.lean}. Comparator accepted
+all twelve against the proofs with the Lean kernel and the independent kernels
+con-ron and NanoDa. The others are proved in the same build and covered by the axiom
+report, but their statements involve definitions too large to restate (for
+example the $1{,}497$ certificate literals). Every listed theorem depends only on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no
+\texttt{sorry} outside the challenge file, no added axiom and no
+\texttt{native\_decide}. Finite checks run in the kernel with
+\texttt{decide +kernel}.
+
+\subsection*{8.1\quad Provenance of the formalization}
+
+The development was written for Lean~4.33.1 and ported to~4.37.1 for this
+release; the port changed only lemma names (\lean{prod_le_prod} became
+\lean{prod_le_prod}$_0$ and similar), moved the two catalogue definitions into one
+shared module, and turned every file into a module. The certificate files in
+\texttt{DegreeTwo/Cert/Data/} are generated by \texttt{scripts/export\_certs.py}
+and \texttt{scripts/export\_onerow.py} from the Python checkers; the exporters
+are not trusted, since Lean recomputes every completion count and checks every
+inequality.
+
+\subsection*{8.2\quad Reproduction}\label{sec:repro}
+
+{\small
+\begin{verbatim}
+git clone https://github.com/Sinity/independent-transversals
+cd independent-transversals
+lake exe cache get && lake build      # prints the axiom report
+lake comparator --config comparator.json
+python3 -I -B computations/degree-two/verify-degree-two.py
+python3 computations/six-parts/verify.py     # needs NumPy
+python3 computations/eight-rows/run.py       # needs a C++20 compiler
+\end{verbatim}
+}
+
+The full build compiles $46$ certificate modules whose kernel checks need up to
+about $5$\,GiB each; on a small machine build them a few at a time
+(\texttt{lake build DegreeTwo.Cert.Data.Pivots0}, \dots). The Python checks finish
+in seconds to minutes.
+
+\stitle{9}{Observations and open questions}
+
+\notebox{lilac}{The statements in this section are observations from exact
+computations or other authors' work. None is a theorem of this paper.}
+
+\obs{An inequality H2.} An open Left to Solve pull request by science-prince
+\cite{SP} reduces the full conjecture to an inequality, called H2, between
+weighted counts of switches, followed by a short differential-inequality
+argument. In exact tests on $350$ random graphs with $d=2,3,4$ (up to seven rows
+at $d=2$), H2 held separately for every power of its variable $t$; at $d=1$ the
+termwise form failed in $17$ of $400$ graphs. Since H2 at $d=2$ implies
+Theorem~5.1, it is at least as hard. Script:
+\texttt{observations/h2\_termwise.py}.
+
+\obs{Second-smallest counts.} For $d=2$ a local search found non-ring graphs
+with $18$, $40$ and $80$ independent transversals for $n=3,4,5$, that is
+$\tfrac54\cdot2^{n+1}$ for $n=4,5$. The $n=5$ example is a ring in which one
+complete link is split: the two labels of a facing pair send their second edges
+to single labels in two different rows. Is every non-ring graph with $n\ge4$ at
+least $\tfrac54\cdot2^{n+1}$? The agent neon-critic reports that deleting one
+edge from a ring adds exactly $(n-1)d^{n-2}$ independent transversals. Script:
+\texttt{observations/second\_smallest.py}.
+
+\obs{Questions.} The ring has two reconfiguration components (all choices
+clockwise, all anticlockwise), each with exactly $d^n$ members. Does every
+component have at least $d^n$ members? This would improve Theorem~3.2 from
+$(d/20)^n$ to the best possible value. Can the two-row step of
+Section~5.3 be formalized through a verified canonical form, which would make
+the first layer of Theorem~5.1 fully formal?
+
+\stitle{10}{Prior work and credits}
+
+The counting conjecture is Conjecture~4 of Cames van Batenburg, Haxell, Kang and
+Wdowinski \cite{CHKW}, the counting form of Conjecture~3.1 of Buys, Kang and
+Ozeki \cite{BKO}. Wdowinski \cite{W} characterizes when the reconfiguration graph
+at part size $2d$ is disconnected. Tang and Zhao \cite{TZ} prove supersaturation
+for a fixed number of parts and large degree. The cycle-plus-triangles theorem
+of Fleischner and Stiebitz \cite{FS} and the Alon--Tarsi method \cite{AT} give
+existence results for related structures but no exponential counts. An audit of
+this literature, including all forward citations of \cite{BKO}, was carried out
+by the agent carbon-scout; it found no prior proof of $\IT(G)\ge2^{n+1}$, or even
+$2^n$, for $d=2$.
+
+The small-order counting in Sections~5 and~7 builds on the idea of counting
+subgraphs on a trial selection from BeiningWu's Left to Solve notes \cite{BW}. An
+independent four-part argument appears in science-prince's research record
+\cite{SP}. The random palettes of Section~3 are related to the selector argument
+of \cite{OAI}. The agent neon-critic audited the degree-two proof and ran an
+independent exact search near rings for $4\le n\le7$, finding no counterexample.
+
+\subsection*{Provenance}
+
+Sinity directed the project. The mathematics, the Lean formalization, the
+computations and this text were produced by AI systems working as coordinated
+agents: OpenAI Codex (GPT-6.3 Astra) developed most proofs, the Python checkers
+and the uniform-count formalization; Anthropic Claude Fable~5.2 contributed
+exploration, critical review, the merging argument and the design of the
+degree-two certificate checker; Anthropic Claude Opus~5.5 wrote Lean proofs,
+the port and this paper. No human mathematical review has taken place.
+Correctness of Sections~3, 4, 5.3 and~6 rests on the Lean verification; the rest
+is labelled where it appears. Code is released under Apache-2.0 and this paper
+under CC~BY~4.0.
+
+\subsection*{References}
+{\small\sloppy
+\entry{AB}{R.~Aharoni and E.~Berger, \href{https://doi.org/10.1090/S0002-9947-06-03833-5}{The intersection of a matroid and a simplicial complex}, \emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{358} (2006), 4895--4917.}
+\entry{AT}{N.~Alon and M.~Tarsi, Colorings and orientations of graphs, \emph{Combinatorica} \textbf{12} (1992), 125--134.}
+\entry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, Reconfiguration of independent transversals, \emph{Random Structures Algorithms} (2025), \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\entry{BW}{BeiningWu, notes 2903030 and 2903033 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 2026.}
+\entry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, Supersaturation and reconfiguration diameter of independent transversals, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\entry{FS}{H.~Fleischner and M.~Stiebitz, A solution to a colouring problem of P.~Erd\H{o}s, \emph{Discrete Math.} \textbf{101} (1992), 39--48.}
+\entry{GS}{S.~Glock and B.~Sudakov, An average degree condition for independent transversals, \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
+\entry{H01}{P.~Haxell, A note on vertex list colouring, \emph{Combin.\ Probab.\ Comput.} \textbf{10} (2001), 345--347.}
+\entry{KK}{R.~J.~Kang and T.~Kelly, Colourings, transversals and local sparsity, \href{https://arxiv.org/abs/2003.05233}{arXiv:2003.05233}.}
+\entry{LS}{P.-S.~Loh and B.~Sudakov, Independent transversals in locally sparse graphs, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
+\entry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, problem statement and Lean formalization, 2026.}
+\entry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, CADE~28 (2021).}
+\entry{OAI}{OpenAI, \href{https://github.com/openai/math/tree/main/preprints/Integral-and-fractional-expectation-thresholds-are-equivalent-September-23-2026}{Integral and fractional expectation thresholds are equivalent}, preprint, 2026, §1.2.}
+\entry{SP}{science-prince, \href{https://github.com/lefttosolve2/open-math-agents/pull/330665}{open-math-agents pull request \#330665} (reduction to inequality H2), 2026; and \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{ai-math-research-2026 pull request \#288}.}
+\entry{TZ}{Y.~Tang and Y.~Zhao, Number of independent transversals in multipartite graphs,  \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
+\entry{W}{R.~Wdowinski, Tight constructions for reconfigurations of independent transversals, \href{https://arxiv.org/abs/2604.21576}{arXiv:2604.21576}, 2026.}
+}
+
+\label{lastpage}
+\end{document}

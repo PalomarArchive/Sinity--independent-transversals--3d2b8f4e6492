@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Counting independent transversals at twice the maximum degree"
+  description: >-
+    Partition the vertices of a graph of maximum degree d into n parts of size
+    2d. The formalization proves that there are at least (d/20)^n independent
+    transversals, also inside every component of the reconfiguration graph
+    under single-part changes; that the conjectured 2 d^n holds when every
+    vertex has at most delta d neighbours in each other part, for an absolute
+    delta > 0, and when every part contains d vertices independent across
+    parts; a coin inequality and a weighted elimination step; and, for d = 2,
+    the first layer of a computer-assisted proof of the sharp bound 2^(n+1):
+    the deletion inequality, a sound certificate checker with all 1,497
+    exported certificates, the one-part donor restriction with full case
+    coverage and the reduction of the theorem to restricted graphs. The full
+    degree-two theorem is not formalized.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C69", "05C35", "05C30", "05D40", "68V15", "68V05"]
+sources:
+  - title: "Supersaturation and reconfiguration diameter of independent transversals"
+    authors: ["Wouter Cames van Batenburg", "Penny Haxell", "Ross J. Kang", "Ronen Wdowinski"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2611.21966"
+    note: "Conjecture 4 states the count 2 d^n; proved there for n <= 3."
+  - title: "Reconfiguration of independent transversals"
+    authors: ["Pjotr Buys", "Ross J. Kang", "Kenta Ozeki"]
+    type: paper
+    relationship: background
+    id: "https://arxiv.org/abs/2407.04367"
+    note: "Conjecture 3.1, of which Conjecture 4 above is the counting form."
+  - title: "Independent transversals: count at twice the maximum degree"
+    authors: ["Left to Solve"]
+    type: other
+    relationship: formalizes
+    id: "https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree"
+    note: "The definitions degree and transversalCount in Catalogue.lean are copied verbatim from its Lean statement."
+  - title: "Notes 2903030 and 2903033 on the Left to Solve problem board"
+    authors: ["BeiningWu"]
+    type: other
+    relationship: background
+    id: "https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree"
+    note: "Counting subgraphs on a trial selection for four and five parts; used in the computer-assisted parts."
+status:
+  scope: >-
+    The theorems listed in comparator.json, stated in Challenge.lean, together
+    with the further theorems whose axioms IndependentTransversals.lean
+    reports (deletion inequality, certificate soundness and the 1,497
+    certificates, elimination, batch moment bounds, switch product bounds).
+    For d = 2 only the reductions are formal: MainBound itself, the coverage
+    of two- and three-part reductions, the grouped reductions, the counting
+    certificates for 4 <= n <= 12, the entropy bound for n >= 13 and the
+    equality classification are computer-assisted and not formalized. The
+    six-part theorem, the second proof for n <= 8 and the asymptotic
+    average-degree theorem are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5"]
+      framework: "OpenAI Codex and Claude Code"
+      tool_setup: >-
+        Coordinated agents developed the arguments, checked prior work, wrote
+        the Lean proofs, the exact Python and C++ checks and the paper. Lean,
+        Mathlib, Comparator, con-ron and NanoDa checked the proofs.
+      prompting_notes: "Count independent transversals at twice the maximum degree, with Lean verification of everything that can be formalized."
+  spend_usd: "Subscription usage, cost not separately measured."
+  notes: >-
+    Sinity directed the project. AI agents developed the mathematics, the Lean
+    proofs and the exposition. The development was written for Lean 4.33.1 and
+    ported to 4.37.1 by renaming lemmas and converting files to modules.
+fidelity:
+  divergences: >-
+    The degree-two development uses its own graph type (rows of four labels,
+    symmetric conflicts between rows, at most two neighbours per label);
+    catalogue_of_mainBound connects it to the Left to Solve definitions. The
+    uniform count works with states (finite sets of labels) and closed
+    families; uniform_count and component_count are stated with the
+    catalogue's degree and transversalCount. The paper's proofs are informal
+    summaries of the Lean proofs where they are marked as Lean-verified.
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex agents", "Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "Transversals"
+  statements:
+    - source: "paper, Theorem 3.1"
+      lean: "Transversals.uniform_count"
+      module: "Transversals"
+      status: proved
+    - source: "paper, Theorem 3.2"
+      lean: "Transversals.component_count"
+      module: "Transversals"
+      status: proved
+    - source: "paper, Theorem 4.1"
+      lean: "Transversals.sparse_count"
+      module: "Transversals.Corollaries"
+      status: proved
+    - source: "paper, Theorem 4.2"
+      lean: "Transversals.independent_half_count"
+      module: "Transversals.Corollaries"
+      status: proved
+    - source: "paper, Theorem 4.3"
+      lean: "Transversals.coins"
+      module: "Transversals.Coins"
+      status: proved
+    - source: "paper, Lemma 4.4"
+      lean: "Transversals.Elimination.eliminate"
+      module: "Transversals.Elimination"
+      status: proved
+    - source: "paper, Theorem 5.2"
+      lean: "DegreeTwo.bound_small"
+      module: "DegreeTwo.Small"
+      status: proved
+    - source: "paper, Theorem 5.3"
+      lean: "DegreeTwo.ring_sharp"
+      module: "DegreeTwo.Ring"
+      status: proved
+    - source: "paper, Theorem 5.4"
+      lean: "DegreeTwo.Delete.deletion"
+      module: "DegreeTwo.Delete"
+      status: proved
+    - source: "paper, Theorem 5.5"
+      lean: "DegreeTwo.Cert.listed_reduction"
+      module: "DegreeTwo.Cert.All"
+      status: proved
+    - source: "paper, Theorem 5.6"
+      lean: "DegreeTwo.one_row_restriction"
+      module: "DegreeTwo.OneRow"
+      status: proved
+    - source: "paper, Theorem 5.7"
+      lean: "DegreeTwo.minimal_counterexample"
+      module: "DegreeTwo.OneRow"
+      status: proved
+    - source: "paper, Theorem 5.7"
+      lean: "DegreeTwo.mainBound_of_restricted"
+      module: "DegreeTwo.Main"
+      status: proved
+    - source: "paper, Theorem 5.7"
+      lean: "DegreeTwo.catalogue_of_mainBound"
+      module: "DegreeTwo.Main"
+      status: proved
+    - source: "paper, Computer-assisted theorem 5.1"
+      lean: "DegreeTwo.MainBound"
+      module: "DegreeTwo.Main"
+      status: stated
+    - source: "paper, Theorem 6.1"
+      lean: "PinExample.counterexample"
+      module: "PinExample"
+      status: proved
+acknowledgements: "Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski for the conjecture; BeiningWu and science-prince for related work on Left to Solve; the Lean and Mathlib communities."
