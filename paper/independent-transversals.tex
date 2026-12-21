@@ -131,9 +131,9 @@ Choose one representative from each of $n$ groups of $2d$ people, where some
 pairs refuse to serve together and every person refuses at most $d$ others
 in total. Haxell's theorem \cite{H01} says that a compatible committee always
 exists, and $2d$ is the smallest group size that guarantees this. How many
-committees are there? Buys, Kang and Ozeki \cite{BKO} asked this question,
-and Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} made a precise
-conjecture.
+committees are there? Buys, Kang and Ozeki \cite{BKO} asked this question and
+conjectured the answer; Cames van Batenburg, Haxell, Kang and Wdowinski
+\cite{CHKW} state it in the following form.
 
 Formally, let $G$ be a graph of maximum degree at most $d$ whose vertex set
 is partitioned into parts $V_1,\dots,V_n$ with $|V_i|=2d$. We call the parts
@@ -743,20 +743,20 @@ under CC~BY~4.0.
 \subsection*{References}
 {\small\sloppy
 \entry{AB}{R.~Aharoni and E.~Berger, \href{https://doi.org/10.1090/S0002-9947-06-03833-5}{The intersection of a matroid and a simplicial complex}, \emph{Trans.\ Amer.\ Math.\ Soc.} \textbf{358} (2006), 4895--4917.}
-\entry{AT}{N.~Alon and M.~Tarsi, Colorings and orientations of graphs, \emph{Combinatorica} \textbf{12} (1992), 125--134.}
-\entry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, Reconfiguration of independent transversals, \emph{Random Structures Algorithms} (2025), \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\entry{AT}{N.~Alon and M.~Tarsi, \href{https://doi.org/10.1007/BF01204715}{Colorings and orientations of graphs}, \emph{Combinatorica} \textbf{12} (1992), 125--134.}
+\entry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, Reconfiguration of independent transversals, \emph{Random Structures Algorithms} \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
 \entry{BW}{BeiningWu, notes 2903030 and 2903033 on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 2026.}
 \entry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, Supersaturation and reconfiguration diameter of independent transversals, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
-\entry{FS}{H.~Fleischner and M.~Stiebitz, A solution to a colouring problem of P.~Erd\H{o}s, \emph{Discrete Math.} \textbf{101} (1992), 39--48.}
-\entry{GS}{S.~Glock and B.~Sudakov, An average degree condition for independent transversals, \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
-\entry{H01}{P.~Haxell, A note on vertex list colouring, \emph{Combin.\ Probab.\ Comput.} \textbf{10} (2001), 345--347.}
-\entry{KK}{R.~J.~Kang and T.~Kelly, Colourings, transversals and local sparsity, \href{https://arxiv.org/abs/2003.05233}{arXiv:2003.05233}.}
-\entry{LS}{P.-S.~Loh and B.~Sudakov, Independent transversals in locally sparse graphs, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
+\entry{FS}{H.~Fleischner and M.~Stiebitz, \href{https://doi.org/10.1016/0012-365X(92)90588-7}{A solution to a colouring problem of P.~Erd\H{o}s}, \emph{Discrete Math.} \textbf{101} (1992), 39--48.}
+\entry{GS}{S.~Glock and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2022.01.004}{An average degree condition for independent transversals}, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{154} (2022), 370--391; \href{https://arxiv.org/abs/2003.01683}{arXiv:2003.01683}.}
+\entry{H01}{P.~Haxell, \href{https://doi.org/10.1017/S0963548301004758}{A note on vertex list colouring}, \emph{Combin.\ Probab.\ Comput.} \textbf{10} (2001), 345--347.}
+\entry{KK}{R.~J.~Kang and T.~Kelly, \href{https://doi.org/10.1002/rsa.21051}{Colorings, transversals, and local sparsity}, \emph{Random Structures Algorithms} \textbf{61} (2022), 173--192; \href{https://arxiv.org/abs/2003.05233}{arXiv:2003.05233}.}
+\entry{LS}{P.-S.~Loh and B.~Sudakov, \href{https://doi.org/10.1016/j.jctb.2007.02.003}{Independent transversals in locally sparse graphs}, \emph{J.\ Combin.\ Theory Ser.~B} \textbf{97} (2007), 904--918; \href{https://arxiv.org/abs/0706.2124}{arXiv:0706.2124}.}
 \entry{LTS}{Left to Solve, \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Independent transversals: count at twice the maximum degree}, problem statement and Lean formalization, 2026.}
-\entry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, CADE~28 (2021).}
+\entry{ML}{The Lean community, \href{https://github.com/leanprover-community/mathlib4}{Mathlib}; L.~de Moura and S.~Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean~4 theorem prover and programming language}, CADE~28, LNCS, Springer, 2021, 625--635.}
 \entry{OAI}{OpenAI, \href{https://github.com/openai/math/tree/main/preprints/Integral-and-fractional-expectation-thresholds-are-equivalent-September-23-2026}{Integral and fractional expectation thresholds are equivalent}, preprint, 2026, §1.2.}
 \entry{SP}{science-prince, \href{https://github.com/lefttosolve2/open-math-agents/pull/330665}{open-math-agents pull request \#330665} (reduction to inequality H2), 2026; and \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{ai-math-research-2026 pull request \#288}.}
-\entry{TZ}{Y.~Tang and Y.~Zhao, Number of independent transversals in multipartite graphs,  \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
+\entry{TZ}{Y.~Tang and Y.~Zhao, \href{https://doi.org/10.1017/fms.2026.10314}{Number of independent transversals in multipartite graphs}, \emph{Forum Math.\ Sigma} \textbf{14} (2026), e157; \href{https://arxiv.org/abs/2504.03950}{arXiv:2504.03950}.}
 \entry{W}{R.~Wdowinski, Tight constructions for reconfigurations of independent transversals, \href{https://arxiv.org/abs/2604.21576}{arXiv:2604.21576}, 2026.}
 }
 
