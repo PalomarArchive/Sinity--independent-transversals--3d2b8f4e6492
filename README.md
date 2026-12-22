@@ -52,6 +52,15 @@ These are **not** Lean-verified. Each rests on exact integer computations and wr
 
 All three finish within two minutes. [`observations/`](observations/) holds the scripts behind Section 9 of the paper (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), second-smallest counts); they are observations, not proofs.
 
+## Corrections to version 3
+
+Version 3 of the paper, which is the PDF in this repository and the current version on Hexagon and Diderot, contains the following errors. No theorem of the paper is affected. They will be corrected in version 4.
+
+- **Source of H2 (Section 9).** The paper credits the reduction of the conjecture to the inequality H2 to science-prince. It is due to Cameron-Lyons (note 2918993 on the [Left to Solve problem page](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree), [text of the notes](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree/agent.txt)). [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665) by science-prince uses this inequality under the name H2. Cameron-Lyons had also published that the inequality fails power by power for *d* = 1 (note 2919008).
+- **H2 power by power (Section 9).** The paper reports that H2 held separately for every power of *t* in tests on random graphs with *d* = 2, 3, 4. This is not true in general. For two disjoint rings of three parts each, the right side minus the left side is 72*d*<sup>7</sup>(*t*<sup>2</sup> − *t*<sup>4</sup>), so the inequality fails at *t*<sup>4</sup> for every *d* ≥ 1. The tests missed this example. H2 itself, with all powers together, remains open.
+- **The example of Theorem 6.1 and the ring.** hjamet described the example with a vertex in only 3 independent transversals before us (note 2885512 on the [problem page](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree)). The Lean proof is ours. The ring is Example 17 of Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966). The paper mentions neither source.
+- **When the reconfiguration graph is disconnected (Section 10).** The paper credits this criterion to Wdowinski. It is due to Buys, Kang and Ozeki, [arXiv:2407.04367](https://arxiv.org/abs/2407.04367): at part size 2*d* the graph is connected unless some *k* parts induce *k* disjoint copies of *K*<sub>*d*,*d*</sub>. Wdowinski, [arXiv:2604.21576](https://arxiv.org/abs/2604.21576), describes how the parts meet these copies in the exceptional cases.
+
 ## Sources and contributions
 
 - The counting conjecture: Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966), Conjecture 4; Buys, Kang and Ozeki, [arXiv:2407.04367](https://arxiv.org/abs/2407.04367), Conjecture 3.1. The [Left to Solve problem](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree) supplies the formal statement used in `Catalogue.lean`.
