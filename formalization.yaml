@@ -18,6 +18,11 @@ project:
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
+  license_scope: >-
+    Apache-2.0 covers the code: Lean sources, computations/, observations/,
+    scripts/ and paper/figures.py. CC-BY-4.0 covers the paper
+    (paper/independent-transversals.tex and .pdf), the figure paper/ring.svg
+    and the Markdown prose. See NOTICE.
 classification:
   arxiv: ["math.CO"]
   msc2020: ["05C69", "05C35", "05C30", "05D40", "68V15", "68V05"]

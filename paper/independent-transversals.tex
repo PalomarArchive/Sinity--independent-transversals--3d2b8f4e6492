@@ -59,7 +59,7 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
 \fancypagestyle{opening}{
   \fancyhead[L]{\color{jade}\smallcapline{GRAPH THEORY}}
-  \fancyhead[R]{\masthead{Version 1\enspace\textcolor{thinrule}{/}\enspace 21 December 2026}}
+  \fancyhead[R]{\masthead{Version 3\enspace\textcolor{thinrule}{/}\enspace 22 December 2026}}
 }
 
 \makeatletter
@@ -356,9 +356,13 @@ If $a_i,b_i\ge0$ and $a_i+b_i\le1$ for $i\in s$, then
 \prod_{\{i,j\}\subseteq s}\bigl(1-a_ib_j-b_ia_j\bigr)\le\prod_{i\in s}(1-a_i)+\prod_{i\in s}(1-b_i).
 \]\upr
 
-In probabilistic terms: independent coins that land heads with probability
-$a_i$ and tails with probability $b_i$ all agree at least as often as the
-product of their pairwise agreement probabilities. The written proof reduces to
+In probabilistic terms: toss independent coins that show heads with
+probability $a_i$, tails with probability $b_i$ and otherwise abstain. Call a
+pair \emph{in conflict} if one coin shows heads and the other tails. The left
+side is the product over pairs of the nonconflict probabilities; the right side
+is $\Pr(\text{no heads})+\Pr(\text{no tails})$. These two events overlap when
+every coin abstains, so the right side counts that outcome twice; it is not the
+probability of a single event. The written proof reduces to
 $a_i+b_i=1$ by convexity and contracts pairs of coins; the Lean proof is an
 algebraic contraction argument.
 
@@ -726,6 +730,13 @@ independent four-part argument appears in science-prince's research record
 \cite{SP}. The random palettes of Section~3 are related to the selector argument
 of \cite{OAI}. The agent neon-critic audited the degree-two proof and ran an
 independent exact search near rings for $4\le n\le7$, finding no counterexample.
+
+\subsection*{Changes in version 3}
+
+Theorem~4.3 is now described exactly as checked: the product of pairwise
+nonconflict probabilities is at most $\Pr(\text{no heads})+\Pr(\text{no
+tails})$, a sum that counts the all-abstain outcome twice. The bibliography was
+verified against its sources in version~2.
 
 \subsection*{Provenance}
 

@@ -20,12 +20,12 @@ Comparator accepted all twelve starred statements locally with the Lean kernel, 
 | `Transversals.full_exists` | Haxell's theorem for closed families of partial transversals. |
 | `Transversals.sparse_count`\* | 2*d*<sup>*n*</sup> if every vertex has at most δ*d* neighbours in each other part, for an absolute δ > 0. |
 | `Transversals.independent_half_count`\*, `Half.with_correction` | 2*d*<sup>*n*</sup> + *e* *d*<sup>*n*−2</sup> if each part contains *d* vertices independent across parts. |
-| `Transversals.coins`\*, `Elimination.eliminate` | A coin inequality and the elimination of a part with two choices in the weighted setting. |
+| `Transversals.coins`\*, `Elimination.eliminate` | Product of pairwise nonconflict factors ≤ P(no heads) + P(no tails) (the all-abstain outcome counts twice), and the elimination of a part with two choices in the weighted setting. |
 | `Transversals.Batch.avoidance_bound`, `exists_load_rate`; `Transversals.Switch.*` | Conditional moment bounds; a product bound for simultaneous switches. |
 | `DegreeTwo.bound_small`\*, `ring_sharp`\* | *d* = 2: the bound for *n* ≤ 3; rings have exactly 2<sup>*n*+1</sup>. |
 | `DegreeTwo.Delete.deletion`, `Cert.sound`, `Cert.listed_reduction` | The deletion inequality; a sound certificate checker; all 1,497 deletion certificates pass in the kernel. |
 | `DegreeTwo.one_row_restriction`\*, `minimal_counterexample`\* | The one-part donor restriction with full case coverage (513 slot pairings). |
-| `DegreeTwo.mainBound_of_restricted`\*, `catalogue_of_mainBound`\* | Reductions of the degree-two theorem to restricted graphs, and to the Left to Solve statement. |
+| `DegreeTwo.mainBound_of_restricted`\*, `catalogue_of_mainBound`\* | The degree-two bound follows from its restricted case; and the degree-two bound (for all positive row counts) implies the Left to Solve inequality at *d* = 2, not conversely. |
 | `PinExample.counterexample`\* | Three parts, *d* = 2: a vertex in only 3 < *d*<sup>*n*−1</sup> independent transversals. |
 
 Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`. **The full degree-two theorem is not proved in Lean**: the coverage of two- and three-part reductions, the grouped reductions, the counting certificates for 4 ≤ *n* ≤ 12, the entropy bound for *n* ≥ 13 and the equality classification are computer-assisted. Section 5.3 of the paper names the bottleneck.
