@@ -161,4 +161,4 @@ alignment:
       lean: "PinExample.counterexample"
       module: "PinExample"
       status: proved
-acknowledgements: "Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski for the conjecture; BeiningWu and science-prince for related work on Left to Solve; the Lean and Mathlib communities."
+acknowledgements: "Pjotr Buys, Ross J. Kang and Kenta Ozeki for the conjecture; Wouter Cames van Batenburg, Penny Haxell, Ross J. Kang and Ronen Wdowinski for its counting form and the cases n <= 3; BeiningWu and science-prince for related work on Left to Solve; the Lean and Mathlib communities."

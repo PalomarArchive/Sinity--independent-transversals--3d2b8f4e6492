@@ -2,7 +2,7 @@
 
 [Paper (PDF)](paper/independent-transversals.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
 
-Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, with equality only for the ring (computer-assisted; only its first layer is in Lean). The conjecture of Cames van Batenburg, Haxell, Kang and Wdowinski predicts 2*d*<sup>*n*</sup> in general.
+Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, with equality only for the ring (computer-assisted; only its first layer is in Lean). Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
 
 ![The ring for n = 6, d = 2: six parts of four vertices in a cycle, facing halves joined completely, one independent transversal circled](paper/ring.svg)
 
