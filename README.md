@@ -25,7 +25,7 @@ Comparator accepted all twelve starred statements locally with the Lean kernel, 
 | `DegreeTwo.bound_small`\*, `ring_sharp`\* | *d* = 2: the bound for *n* ≤ 3; rings have exactly 2<sup>*n*+1</sup>. |
 | `DegreeTwo.Delete.deletion`, `Cert.sound`, `Cert.listed_reduction` | The deletion inequality; a sound certificate checker; all 1,497 deletion certificates pass in the kernel. |
 | `DegreeTwo.one_row_restriction`\*, `minimal_counterexample`\* | The one-part donor restriction with full case coverage (513 slot pairings). |
-| `DegreeTwo.mainBound_of_restricted`\*, `catalogue_of_mainBound`\* | The degree-two bound follows from its restricted case; and the degree-two bound (for all positive row counts) implies the Left to Solve inequality at *d* = 2, not conversely. |
+| `DegreeTwo.mainBound_of_restricted`\*, `catalogue_of_mainBound`\* | The degree-two bound follows from its restricted case; and the degree-two bound (for all positive row counts) implies the Left to Solve inequality at *d* = 2. Only this direction is stated in Lean; the converse holds by relabelling vertices. |
 | `PinExample.counterexample`\* | Three parts, *d* = 2: a vertex in only 3 < *d*<sup>*n*−1</sup> independent transversals. |
 
 Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`. **The full degree-two theorem is not proved in Lean**: the coverage of two- and three-part reductions, the grouped reductions, the counting certificates for 4 ≤ *n* ≤ 12, the entropy bound for *n* ≥ 13 and the equality classification are computer-assisted. Section 5.3 of the paper names the bottleneck.
