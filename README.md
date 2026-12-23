@@ -1,6 +1,8 @@
 # Counting independent transversals at twice the maximum degree
 
-[Paper for every *d* (PDF)](paper/independent-transversals.pdf) · [Paper for *d* = 2 (PDF)](paper/degree-two-transversals.pdf) · [Note on four to seven rows (PDF)](paper/up-to-seven-rows.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
+[Paper for every *d* (PDF)](paper/independent-transversals.pdf) · [Paper for *d* = 2 (PDF)](paper/degree-two-transversals.pdf) · [Note on four to seven rows (PDF)](paper/up-to-seven-rows.pdf) · [Paper on the union condition (PDF)](paper/union-transversals.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
+
+Published: the paper for every *d* at [Hexagon 2612.05701](https://hexagonmath.org/2612.05701) and [Diderot](https://projectdiderot.com/papers/e0dbe877-754d-4dd5-ad66-0c2bd3f6df7b), the paper for *d* = 2 at [Hexagon 2612.06326](https://hexagonmath.org/2612.06326) and [Diderot](https://projectdiderot.com/papers/9c9ea057-7c50-4a7f-8a72-565e2088a906), the note at [Hexagon 2612.06302](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/343a8cde-3c93-4559-be28-c13e7b3abf70).
 
 Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, and for *n* ≥ 3 equality holds only for the ring (Lean-verified). For *n* = 4, 5, 6, 7 and every *d* there are at least 2*d*<sup>*n*</sup>, with equality only for the ring (computer-assisted for *n* ≥ 5; not in Lean). The sharp bound also holds for several classes of graphs. Table 1.1 of the paper says for each theorem whether it is proved in Lean, uses a computation, or has a written proof only. Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
 
@@ -57,8 +59,13 @@ These are **not** Lean-verified. Each rests on exact integer computations and wr
 | One arbitrary part, the others contracting to trees and groups of at most three parts (Theorem 6.2, through Lemma 6.3) | `python3 computations/three-rows/ed3cells.py`; independently `ed3check.py` |
 | A graph with *d* = 3 and seven parts in which one part cannot be deleted in an induction (Section 11) | `python3 computations/deleting-a-row/graphb.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
+| Union condition, four and five parts: at least 3*r*<sup>4</sup>/32 and 24*r*<sup>5</sup>/625, with the case of equality ([paper](paper/union-transversals.pdf), Theorem 1.2) | in `computations/union`: `python3 symbolic_check.py four_rows_certificate.json`, `python3 symbolic5.py five_rows_certificate.json` and `python3 equality_check.py four_rows_certificate.json five_rows_certificate.json` (NumPy) |
 
 Each finishes within a few minutes. [`observations/`](observations/) holds the scripts behind Section 11 of the paper for every *d* (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), due to Cameron-Lyons, note 2918993, second-smallest counts); they are observations, not proofs.
+
+## A weaker hypothesis: the union condition
+
+The paper [*Independent transversals under a union condition*](paper/union-transversals.pdf) replaces the bound on the degrees. There are *n* parts of *r* vertices, and for every edge *xy* the two neighbourhoods together have at most *r* vertices. The conjecture there is that at least *r*<sup>*n*</sup> *n*!/*n*<sup>*n*</sup> independent transversals exist; this contains van der Waerden's bound for permanents. It is proved for *n* = 3 (Lean-verified, in the separate project [`lean-three-rows`](lean-three-rows/)), and for *n* = 4 and 5 with an exact computation. For all *n* the paper has weaker bounds, and it shows that some random independent transversal is uniform in every part. Everything except *n* = 3 is **not** verified in Lean. The Lean proof for *n* = 3 uses only the three standard axioms and is checked by Lean's own kernel; independent checkers have not been run on it. Certificates, programs and tests: [`computations/union`](computations/union/).
 
 ## Sources and contributions
 
@@ -67,7 +74,7 @@ Each finishes within a few minutes. [`observations/`](observations/) holds the s
 - The reduction of the conjecture to the weighted switching inequality H2 is due to Cameron-Lyons, with conditional Lean code (note 2918993). Note 2919008 also shows that H2 cannot be proved one power of *t* at a time: the coefficientwise version fails for two rings of three rows at *d* = 1. H2 itself is open.
 - The ring is Example 17 of Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966).
 - The example in `PinExample.lean` was described earlier by hjamet (note 2885512); the Lean proof is ours.
-- The literature audit was carried out by the agent carbon-scout and an independent audit of the degree-two proof by the agent neon-critic.
+- One AI agent carried out the literature audit, and another an independent audit of the degree-two proof.
 - Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5, Opus 5.6) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed.
 
 Code is licensed under Apache-2.0 (`LICENSE`); the paper, figure and prose under CC BY 4.0 (`NOTICE`).

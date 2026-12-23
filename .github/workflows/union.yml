@@ -1,0 +1,62 @@
+name: Union condition
+
+on:
+  push:
+    paths: ["computations/union/**", ".github/workflows/union.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: computations/union
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy
+      - name: Four rows, all coefficients
+        run: |
+          python3 symbolic_check.py four_rows_certificate.json | tee out.txt
+          grep -q "coefficients that differ 0$" out.txt
+          ! grep -q ", None)" out.txt
+      - name: Four rows, second program
+        run: |
+          python3 four_rows_check.py four_rows_certificate.json | tee out.txt
+          grep -q "identity: proved" out.txt
+      - name: Five rows, signs and all coefficients
+        run: |
+          python3 symbolic5.py five_rows_certificate.json | tee out.txt
+          grep -q "coefficients that differ 0 " out.txt
+          grep -q "IDENTITY PROVED" out.txt
+      - name: Five rows, second program
+        run: |
+          python3 five_rows_check.py five_rows_certificate.json | tee out.txt
+          test "$(grep -c " equal$" out.txt)" = 3
+      - name: The case of equality
+        run: |
+          python3 equality_check.py four_rows_certificate.json five_rows_certificate.json | tee out.txt
+          test "$(grep -c "clique unions: True | star terms \[(" out.txt)" = 2
+          python3 equality5.py five_rows_certificate.json | tee out.txt
+          grep -q "same set True" out.txt
+          grep -q "slack part: \[(" out.txt
+          grep -q "no exception" out.txt
+      - name: Tests of the written proofs
+        working-directory: computations/union/tests
+        run: |
+          python3 theorem_2_1.py | tee out.txt; grep -q "no violation" out.txt
+          python3 three_rows.py 1 | tee out.txt; grep -q "all assertions hold" out.txt
+          python3 search_stop.py 1 | tee out.txt; grep -q "no violation" out.txt
+          python3 search_stop_fixed_labels.py 1 20 | tee out.txt; grep -q "all assertions held" out.txt
+          python3 section_6.py | tee out.txt; grep -q "no violation" out.txt
+          python3 constructive_proof.py 1 20 | tee out.txt; grep -q "all assertions held" out.txt
+          python3 theorem_6_3.py 20 1
+          python3 theorem_6_3_direct.py | tee out.txt; grep -q "no violation" out.txt
+          python3 section_7.py | tee out.txt; grep -q "no violation" out.txt
