@@ -47,7 +47,7 @@ These are **not** Lean-verified. Each rests on exact integer computations and wr
 | Result | Command |
 |---|---|
 | *d* = 2, all *n*: at least 2<sup>*n*+1</sup>, equality only for rings | `python3 -I -B computations/degree-two/verify-degree-two.py` |
-| Four to seven parts, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring ([note](paper/up-to-seven-rows.pdf); the case *n* = 4 is also proved there by hand) | see [`computations/few-rows`](computations/few-rows/) |
+| Four to seven parts, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring ([note](paper/up-to-seven-rows.pdf), also on [Hexagon](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/343a8cde-3c93-4559-be28-c13e7b3abf70); the case *n* = 4 is also proved there by hand) | see [`computations/few-rows`](computations/few-rows/) |
 | Six parts, every *d*, an earlier and longer proof | `python3 computations/six-parts/verify.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
 
