@@ -9,6 +9,9 @@ public import Transversals.Switch
 public import DegreeTwo
 public import PinExample
 public import RingExamples
+public import RegularPieces
+public import RingLinks
+public import DenseLinks
 
 @[expose] public section
 
@@ -25,6 +28,10 @@ their definitions, in `Challenge.lean`.
 * `DegreeTwo`: at maximum degree two, at least `2 ^ (n + 1)` independent transversals for every
   `n ≥ 1`, with equality for `n ≥ 3` exactly for the rings. Finite checks run in the kernel.
 * `RingExamples`: the ring for every `d`, rows of other sizes, and further examples.
+* `RegularPieces`: the count `2 * d ^ n` if the conflicts lie inside pieces of `2 * d` labels.
+* `RingLinks`: the count `2 * d ^ n` if every row is linked to at most two others.
+* `DenseLinks`: at least `2 * d ^ n` when dense links join the rows into components that form a
+  forest; a density on two related probability spaces.
 * `PinExample`: three rows with no prescribed label extendable in `2^(n-1)`
   ways.
 -/
@@ -69,5 +76,32 @@ their definitions, in `Challenge.lean`.
 #print axioms DegreeTwo.Equality.ring_of_delete
 #print axioms DegreeTwo.Equality.not_tight
 #print axioms DegreeTwo.catalogue_of_mainBound
+-- Conflicts inside pieces of `2 * d` labels
+#print axioms RegularPieces.pieces_version
+#print axioms RegularPieces.regular_version
+#print axioms RegularPieces.table
+#print axioms RegularPieces.cut_regular
+#print axioms RegularPieces.cut_free
+#print axioms RegularPieces.count
+#print axioms RegularPieces.one_piece
+#print axioms RegularPieces.pairs
+#print axioms RegularPieces.assign_le
+#print axioms RegularPieces.mapping
+#print axioms RegularPieces.E_fall
+#print axioms RegularPieces.scalar
+#print axioms RegularPieces.row_intact
+#print axioms RegularPieces.opp
+#print axioms RegularPieces.same
+#print axioms RegularPieces.contract
+-- Rows linked to at most two others
+#print axioms RingLinks.degree_version
+#print axioms RingLinks.average_version
+#print axioms RingLinks.weighted_version
+-- Rows joined by dense links
+#print axioms DenseLinks.dense_links
+#print axioms DenseLinks.dense_links_two_components
+#print axioms DenseLinks.dense_links_of_subgraph
+#print axioms DenseLinks.two_rows
+#print axioms DenseLinks.MeasuredGraph.GoodUpTo.of_merge
 -- A prescribed label need not extend
 #print axioms PinExample.counterexample

@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.BigOperators
@@ -10,7 +10,7 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Std
 
 @[expose] public section
@@ -35,6 +35,10 @@ definition below is copied verbatim from the development.
 * **Sharp count in two special cases.** The conjectured `2 d^n` holds when every
   label has at most `δ d` neighbours in each other row, for an absolute `δ > 0`;
   and when every row contains `d` labels forming an independent set across rows.
+* **Sharp count for further graphs.** `2 d^n` also holds when the conflicts lie in
+  pieces of `2d` labels, each contained in a `d`-regular graph; when the groups of
+  rows joined by dense links form a forest; and when every row is linked to at most
+  two others.
 * **Coin inequality** behind the binary elimination step.
 * **Degree two.** For `d = 2` the conjecture holds for every `n ≥ 1`, and for
   `n ≥ 3` equality holds exactly for the rings; the consequence for list
@@ -261,6 +265,152 @@ theorem listColouring_gt {C : Type} (G : SimpleGraph R) (L : R → Finset C)
 end DegreeTwo
 
 end
+
+/-! ## Conflicts inside pieces -/
+
+namespace RegularPieces
+open Classical
+
+variable {R K : Type} [Fintype R] [Nonempty R] [Fintype K] {L : R → Type} [∀ r, Fintype (L r)]
+
+/-- **Separate pieces.** At least `2 * d ^ n` independent transversals if every piece satisfies one
+of the three conditions. -/
+theorem pieces_version (G : SimpleGraph (Σ r, L r)) (piece : (Σ r, L r) → K) (d : ℕ)
+    (rows : ∀ r, Fintype.card (L r) = 2 * d)
+    (size : ∀ j, {v | piece v = j}.ncard = 2 * d)
+    (inside : ∀ u v : Σ r, L r, u.1 ≠ v.1 → G.Adj u v → piece u = piece v)
+    (kinds : ∀ j,
+      (∃ H : SimpleGraph (Σ r, L r),
+        (∀ u v, piece u = j → piece v = j → u.1 ≠ v.1 → G.Adj u v → H.Adj u v) ∧
+          ∀ u, piece u = j → {v | piece v = j ∧ H.Adj u v}.ncard = d) ∨
+      ((∀ u, piece u = j → {v | v.1 ≠ u.1 ∧ G.Adj u v}.ncard ≤ d) ∧
+        ((∀ u v w, piece u = j → u.1 ≠ v.1 → v.1 ≠ w.1 → u.1 ≠ w.1 →
+          G.Adj u v → G.Adj v w → ¬G.Adj u w) ∨ {r | ∃ a, piece ⟨r, a⟩ = j}.ncard ≤ 3))) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- **Regular pieces.** At least `2 * d ^ n` independent transversals if the edges between rows lie
+in a `d`-regular graph that stays inside the pieces. -/
+theorem regular_version (G H : SimpleGraph (Σ r, L r)) (piece : (Σ r, L r) → K) (d : ℕ)
+    (rows : ∀ r, Fintype.card (L r) = 2 * d)
+    (size : ∀ j, {v | piece v = j}.ncard = 2 * d)
+    (contained : ∀ u v : Σ r, L r, u.1 ≠ v.1 → G.Adj u v → H.Adj u v)
+    (inside : ∀ u v, H.Adj u v → piece u = piece v)
+    (regular : ∀ u, {v | H.Adj u v}.ncard = d) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+end RegularPieces
+
+/-! ## Rows linked to at most two others -/
+
+namespace RingLinks
+open Classical
+
+variable {R : Type} [Fintype R] [Nonempty R] {L : R → Type} [∀ r, Fintype (L r)]
+
+/-- **Maximum degree.** At least `2 * d ^ n` independent transversals if every row has at least
+`2 * d` labels and is linked to at most two others, and every label has at most `d` neighbours in
+other rows. -/
+theorem degree_version (G : SimpleGraph (Σ r, L r)) (d : ℕ)
+    (size : ∀ r, 2 * d ≤ Fintype.card (L r))
+    (links : ∀ r, {s | s ≠ r ∧ ∃ a b, G.Adj ⟨r, a⟩ ⟨s, b⟩}.ncard ≤ 2)
+    (degree : ∀ v : Σ r, L r, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- **Average degree.** The same if each row `r` sends at most `d * |L r|` edges to other rows. -/
+theorem average_version (G : SimpleGraph (Σ r, L r)) (d : ℕ)
+    (size : ∀ r, 2 * d ≤ Fintype.card (L r))
+    (links : ∀ r, {s | s ≠ r ∧ ∃ a b, G.Adj ⟨r, a⟩ ⟨s, b⟩}.ncard ≤ 2)
+    (edges : ∀ r, {e : L r × (Σ s, L s) | e.2.1 ≠ r ∧ G.Adj ⟨r, e.1⟩ e.2}.ncard ≤
+      d * Fintype.card (L r)) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- **Weights.** Independent labels, `w r a` being the probability of the label `a` in the row `r`.
+The hypothesis `half` bounds the sum over the other rows `s` of the probability of an edge between
+the labels chosen in `r` and `s`. -/
+theorem weighted_version (G : SimpleGraph (Σ r, L r)) (w : ∀ r, L r → ℝ)
+    (nonneg : ∀ r a, 0 ≤ w r a) (total : ∀ r, ∑ a, w r a = 1)
+    (links : ∀ r, {s | s ≠ r ∧ ∃ a b, G.Adj ⟨r, a⟩ ⟨s, b⟩}.ncard ≤ 2)
+    (half : ∀ r, ∑ s ∈ Finset.univ.erase r, ∑ a, ∑ b,
+      w r a * w s b * (if G.Adj ⟨r, a⟩ ⟨s, b⟩ then 1 else 0) ≤ 1 / 2) :
+    2 / 2 ^ Fintype.card R ≤ ∑ x : ∀ r, L r, (∏ r, w r (x r)) *
+      (if ∀ r s, r ≠ s → ¬G.Adj ⟨r, x r⟩ ⟨s, x s⟩ then 1 else 0) := by
+  sorry
+
+end RingLinks
+
+/-! ## Rows joined by dense links -/
+
+namespace DenseLinks
+
+/-- **Dense links, general form.** `D` is any graph of dense links, and the edges between two
+components of `D` run along the edges of a forest `T` on the components. -/
+theorem dense_links_of_subgraph {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (D : SimpleGraph R)
+    (dense : ∀ r s, D.Adj r s → ∃ a b, d ≤ a + b ∧
+      (∀ v, a ≤ {u : L s | G.Adj ⟨r, v⟩ ⟨s, u⟩}.ncard) ∧
+      ∀ u, b ≤ {v : L r | G.Adj ⟨s, u⟩ ⟨r, v⟩}.ncard)
+    (T : SimpleGraph D.ConnectedComponent) (forest : T.IsAcyclic)
+    (links : ∀ u v, G.Adj u v → D.connectedComponentMk u.1 ≠ D.connectedComponentMk v.1 →
+      T.Adj (D.connectedComponentMk u.1) (D.connectedComponentMk v.1)) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- **Dense links.** `D` joins two rows if the least numbers of neighbours of their labels in the
+other row add up to at least `d`. If the components of `D`, joined whenever `G` has an edge between
+them, form a forest, then there are at least `2 * d ^ n` independent transversals. -/
+theorem dense_links {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (D : SimpleGraph R)
+    (dense : ∀ r s, D.Adj r s ↔ r ≠ s ∧
+      d ≤ (⨅ v : L r, {u : L s | G.Adj ⟨r, v⟩ ⟨s, u⟩}.ncard) +
+        ⨅ u : L s, {v : L r | G.Adj ⟨s, u⟩ ⟨r, v⟩}.ncard)
+    (forest : (SimpleGraph.fromRel fun c c' : D.ConnectedComponent ↦
+      ∃ u v, D.connectedComponentMk u.1 = c ∧ D.connectedComponentMk v.1 = c' ∧
+        G.Adj u v).IsAcyclic) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+/-- The same bound if `D` has at most two components. -/
+theorem dense_links_two_components {R : Type*} [Fintype R] [Nonempty R] {L : R → Type*} (d : ℕ)
+    (size : ∀ r, Nat.card (L r) = 2 * d) (G : SimpleGraph (Σ r, L r))
+    (degree : ∀ v, {u | u.1 ≠ v.1 ∧ G.Adj v u}.ncard ≤ d)
+    (D : SimpleGraph R)
+    (dense : ∀ r s, D.Adj r s ↔ r ≠ s ∧
+      d ≤ (⨅ v : L r, {u : L s | G.Adj ⟨r, v⟩ ⟨s, u⟩}.ncard) +
+        ⨅ u : L s, {v : L r | G.Adj ⟨s, u⟩ ⟨r, v⟩}.ncard)
+    (components : Nat.card D.ConnectedComponent ≤ 2) :
+    2 * d ^ Fintype.card R ≤
+      {x : ∀ r, L r | ∀ r s, r ≠ s → ¬ G.Adj ⟨r, x r⟩ ⟨s, x s⟩}.ncard := by
+  sorry
+
+open scoped Classical in
+/-- **Two rows.** If every element of two finite probability spaces is related to mass at least
+`1 / 2` on the other side, some density supported on the relation has the right marginals, mean
+square at most `2` and information at most `log 2`. -/
+theorem two_rows {I J : Type*} [Fintype I] [Fintype J] (μ : I → ℝ) (ν : J → ℝ)
+    (hμ : ∀ i, 0 ≤ μ i) (hν : ∀ j, 0 ≤ ν j) (hμ1 : ∑ i, μ i = 1) (hν1 : ∑ j, ν j = 1)
+    (S : I → J → Prop) (rows : ∀ i, 1 / 2 ≤ ∑ j, if S i j then ν j else 0)
+    (columns : ∀ j, 1 / 2 ≤ ∑ i, if S i j then μ i else 0) :
+    ∃ f : I → J → ℝ, (∀ i j, 0 ≤ f i j) ∧ (∀ i j, f i j ≠ 0 → S i j) ∧
+      (∀ i, ∑ j, ν j * f i j = 1) ∧ (∀ j, ∑ i, μ i * f i j = 1) ∧
+      ∑ i, ∑ j, μ i * ν j * f i j ^ 2 ≤ 2 ∧
+      ∑ i, ∑ j, μ i * ν j * f i j * Real.log (f i j) ≤ Real.log 2 := by
+  sorry
+
+end DenseLinks
 
 /-! ## A prescribed label need not extend `d^(n-1)` ways -/
 
