@@ -5,6 +5,7 @@ Code (Lean sources, computations/, observations/, scripts/) is licensed under
 the Apache License, Version 2.0. See LICENSE.
 
 The paper (paper/independent-transversals.tex, paper/independent-transversals.pdf),
+the note (paper/up-to-seven-rows.tex, paper/up-to-seven-rows.pdf),
 the figure paper/ring.svg and the prose in computations/*/README.md and other
 Markdown files are licensed under the Creative Commons Attribution 4.0
 International licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.

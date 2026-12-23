@@ -1,0 +1,321 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% Shared style of the Sinity mathematics papers, included here so that this file needs no other.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+\makeatother
+\hypersetup{pdftitle={Counting independent transversals of up to seven rows},pdfsubject={The sharp lower bound for four to seven rows, with a proof for four rows that can be checked by hand},pdfkeywords={independent transversals, counting, maximum degree, linear programming certificate, computer-assisted proof}}
+\field{GRAPH THEORY}\version{Version 1}\paperdate{23 December 2026}
+\shorttitle{Independent transversals of up to seven rows}
+\footlinks{\hyperref[sec:1]{The result}\slashsep\hyperref[sec:3]{Four rows in full}}
+\setlength{\bibwidth}{3.6em}
+\newcommand{\IT}{\operatorname{IT}}
+\begin{document}
+\papertitle[25]{Counting independent transversals\\of up to seven rows}{Directed by Sinity. Proofs, computations and text by AI systems. No human mathematical review.}
+{\small
+\lead{Abstract.}
+Take $n$ rows of $2d$ labels and a graph on the labels in which every label has at most $d$ neighbours. Buys, Kang and Ozeki conjectured that one label can be chosen from every row, with no two chosen labels adjacent, in at least $2d^n$ ways. We prove this for $n=4,5,6,7$ and show that only the ring attains the bound. The bound was known for $n\le6$; for $n=7$ we know of no earlier proof. The proof writes the difference of the two sides as a sum of terms that are not negative. For four rows thirteen terms suffice. We print them, with a table that checks them, so this case needs no computer. For five to seven rows the terms are in files, and programs compare all coefficients exactly.\par}
+
+\stitle{1}{The result}
+
+Let $G$ be a graph of maximum degree at most $d$ whose vertices are divided into $n$ parts of size $2d$. We call the parts \emph{rows} and the vertices \emph{labels}. Edges inside a row play no role, and we discard them. An \emph{independent transversal} consists of one label from every row, no two of them adjacent. Let $\IT(G)$ be their number.
+
+\lead{Conjecture (\cite{BKO}; in this form \cite[Conjecture~4]{CHKW}).} \emph{$\IT(G)\ge2d^n$.}
+
+The bound is attained by the \emph{ring} \cite[Example~17]{CHKW}: arrange the rows in a cycle, split every row into two halves of $d$ labels, one for each neighbouring row, and join every two halves that face each other completely. Then all chosen labels point forwards, or all point backwards.
+
+\lead{What was known.} Cames van Batenburg, Haxell, Kang and Wdowinski \cite{CHKW} proved the conjecture for $n\le3$, and that only the ring attains the bound for $n=3$. BeiningWu \cite{BW} proved the bound for $n=4$ and $n=5$. science-prince \cite{SPb} gave another proof for $n=4$, with a Lean proof of the count, and settled the case of equality for both. We proved the case $n=6$ in version~3 of \cite{AD}, by a much longer computation. We know of no earlier proof for $n=7$ (search of 23~December 2026). science-prince \cite{SPc} has partial results for seven rows in restricted classes of graphs. For $n\ge8$ the conjecture is open in general; \cite{AD} proves it for several classes of graphs with any number of rows.
+
+\cathm{1}
+Let $n\in\{4,5,6,7\}$ and $d\ge1$. A graph of maximum degree at most $d$ with $n$ rows of $2d$ labels has at least $2d^n$ independent transversals, and up to relabelling only the ring attains this.
+
+More generally, give the labels positive weights with sum $1$ in every row, such that the neighbours of every label have total weight at most~$\frac12$. Choose one label from every row, independently and with these probabilities. Then with probability at least $2/2^n$ no two chosen labels are adjacent. Equality holds only for the ring with weights, in which each half of a row has weight~$\frac12$.\upr
+
+\lead{Status.} The proof for $n=4$ is printed in full and can be checked by hand. For $n=5,6,7$ the proof is computer-assisted: two programs, written separately by different AI agents, compare all coefficients in exact arithmetic. The text was read by a second AI agent. No person has reviewed it, and nothing in it is verified in Lean. The files and programs are in the folder \lean{computations/few-rows} of the \href{https://github.com/Sinity/independent-transversals}{repository}.
+
+\stitle{2}{A sum of terms that are not negative}
+
+Let $p$ be the probability in Theorem~1, and write $m(A)$ for the weight of a set $A$ of labels. With all weights equal to $1/(2d)$ we have $p=\IT(G)/(2d)^n$, so the second part of the theorem contains the first. For a label $x$ with the set $N(x)$ of neighbours let
+\[
+s(x)=\tfrac12-m(N(x)).
+\]
+By hypothesis $s(x)\ge0$. For two rows the bound is one line: if $x$ is a random label of the first row, then $p-\frac12=\mathbf E\,s(x)$. For more rows we also use patterns.
+
+A \emph{pattern} consists of some labels, each assigned to one of the $n$ rows, and a set of adjacencies between labels of different rows. Take a random order of the rows and independent random labels from the rows that the pattern prescribes. The pattern \emph{occurs} if these labels have exactly the prescribed adjacencies. The same label may be drawn twice. The proof of the bound is an identity that holds for every graph with weights, whatever its degrees:
+\begin{equation}\tag{1}
+p-\frac2{2^n}=\sum_ja_j\,\mathbf P(H_j)+\sum_jb_j\,\mathbf E\bigl[\mathbf 1_{H'_j}\,s(x_j)\bigr]+\sum_jc_j\,\mathbf E\bigl[\mathbf 1_{H''_j}\,s(y_j)\,s(z_j)\bigr].
+\end{equation}
+Here $H_j$, $H'_j$ and $H''_j$ are patterns of $n$, $n-1$ and $n-2$ labels; $x_j$ is a label of $H'_j$; $y_j$ and $z_j$ are labels of $H''_j$, possibly the same one; and all coefficients $a_j,b_j,c_j$ are positive rational numbers. If the degree condition holds, every term is at least~$0$, and so $p\ge2/2^n$.
+
+\stitle{3}{Four rows in full}
+
+For $n=4$ it is enough to use the $13$ terms of Figure~1. Here some pairs of labels are left open: they may be adjacent or not. All terms are means over a random order of the rows.
+
+\fig{1}{\setlength{\tabcolsep}{9.5pt}\begin{tabular}{@{}ccccccc@{}}\textcolor{jade}{\sffamily\bfseries\small 1} & \textcolor{jade}{\sffamily\bfseries\small 2} & \textcolor{jade}{\sffamily\bfseries\small 3} & \textcolor{jade}{\sffamily\bfseries\small 4} & \textcolor{jade}{\sffamily\bfseries\small 5} & \textcolor{jade}{\sffamily\bfseries\small 6} & \textcolor{jade}{\sffamily\bfseries\small 7}\\[3pt]
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[clay,densely dotted,line width=.9pt] (0,1)--(1,0);\draw[clay,densely dotted,line width=.9pt] (0,0)--(1,1);\draw[clay,densely dotted,line width=.9pt] (0,1)--(1,1);\draw[clay,densely dotted,line width=.9pt] (1,0)--(1,1);\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[clay,densely dotted,line width=.9pt] (0,1)--(1,0);\draw[clay,densely dotted,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[clay,densely dotted,line width=.9pt] (0,1)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[clay,densely dotted,line width=.9pt] (0,0)--(0,1);\draw[clay,densely dotted,line width=.9pt] (0,0)--(1,0);\draw[clay,densely dotted,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[line cap=round,line width=8pt,jade!22] (0,0)--(0,1);\draw[line cap=round,line width=8pt,jade!22] (1,0)--(1,1);\draw[clay,densely dotted,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[line cap=round,line width=8pt,jade!22] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,1)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (2.3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (1,1) circle (2.3pt);\end{tikzpicture}\\[9pt]
+$1$ & $1$ & $2$ & $2$ & $2$ & $3$ & $6$\end{tabular}\\[14pt]\begin{tabular}{@{}cccccc@{}}\textcolor{jade}{\sffamily\bfseries\small 8} & \textcolor{jade}{\sffamily\bfseries\small 9} & \textcolor{jade}{\sffamily\bfseries\small 10} & \textcolor{jade}{\sffamily\bfseries\small 11} & \textcolor{jade}{\sffamily\bfseries\small 12} & \textcolor{jade}{\sffamily\bfseries\small 13}\\[3pt]
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[line cap=round,line width=8pt,jade!22] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,1)--(1,0.5);\draw[clay,fill=white,line width=1.2pt] (0,0) circle (3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0.5) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[clay,densely dotted,line width=.9pt] (0,0)--(0.5,0.9);\draw[clay,densely dotted,line width=.9pt] (1,0)--(0.5,0.9);\draw[clay,fill=white,line width=1.2pt] (0,0) circle (3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (0.5,0.9) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[line cap=round,line width=8pt,jade!22] (0,0)--(0,1);\draw[clay,densely dotted,line width=.9pt] (0,0)--(1,0.5);\draw[ink,line width=.9pt] (0,1)--(1,0.5);\draw[clay,fill=white,line width=1.2pt] (0,0) circle (3pt);\fill[ink] (0,1) circle (2.3pt);\fill[ink] (1,0.5) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[ink,line width=.9pt] (0,0)--(0.5,0.9);\draw[ink,line width=.9pt] (1,0)--(0.5,0.9);\draw[clay,fill=white,line width=1.2pt] (0,0) circle (3pt);\fill[ink] (1,0) circle (2.3pt);\fill[ink] (0.5,0.9) circle (2.3pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\path (0,0) (0,1);\draw[clay,line width=1.2pt] (0,.5) circle (3pt);\draw[clay,line width=.9pt] (0,.5) circle (5.4pt);\end{tikzpicture} &
+\begin{tikzpicture}[x=.95cm,y=.95cm,baseline={(0,.2)}]\draw[clay,fill=white,line width=1.2pt] (0,0.5) circle (3pt);\draw[clay,fill=white,line width=1.2pt] (1,0.5) circle (3pt);\end{tikzpicture}\\[9pt]
+$\frac{6}{7}$ & $\frac{9}{7}$ & $3$ & $\frac{33}{7}$ & $\frac{1}{14}$ & $\frac{6}{7}$\end{tabular}}{The 13 terms for four rows, with their coefficients. A dot is a random label. Labels on one green bar lie in the same row, all others in different rows. A line means adjacent, a dotted line not adjacent; other pairs in different rows are open. A circle is a label $x$ with a factor $s(x)$, the double circle a label with a factor $s(x)^2$.}
+
+For example, term~10 is $3\,\mathbf E\bigl[\mathbf 1_{a'\sim b}\mathbf 1_{a\not\sim b}\,s(a)\bigr]$ for random labels $a,a'$ of one row and $b$ of another, and term~12 is $\frac1{14}\mathbf E\,s(x)^2$. The claim is
+\begin{equation}\tag{2}
+p-\tfrac18\ =\ \text{the sum of the 13 terms of Figure~1.}
+\end{equation}
+
+\lead{How to check (2).} Write $c(x,y)=1$ if $x$ and $y$ are adjacent and $c(x,y)=0$ otherwise. A pair that is not adjacent gives a factor $1-c(x,y)$, and
+\[
+s(x)=\tfrac12-\sum_j\mathbf E\,c(x,y_j),
+\]
+where $j$ runs through the other three rows and $y_j$ is a further random label of row $j$. Multiply out. Each side becomes a combination of means of products of values $c(x,y)$. After averaging over the orders of the rows, such a mean depends only on the graph $F$ formed by the pairs $xy$ in the product, and on which of its labels share a row. There are $17$ such graphs in (2), and Table~1 compares their coefficients. For example, let $b'$ be a further label of the row of $b$, and let $e,f$ be labels of the other two rows. Term~10 is then
+\[
+3\,\mathbf E\bigl[c(a',b)\bigl(1-c(a,b)\bigr)\bigl(\tfrac12-c(a,b')-c(a,e)-c(a,f)\bigr)\bigr],
+\]
+where $e$ and $f$ contribute the same after averaging. This gives the six entries $\pm\frac32,-3,-6,3,6$, times $56$, in column~10. The left side is the mean of $\prod(1-c(x,y))$ over the six pairs of four labels in four rows, minus $\frac18$. So its coefficient is $\frac78$ if $F$ has no edges, and $0$ if two labels of $F$ share a row; otherwise it is, up to the sign, the number of copies of $F$ in the complete graph on four labels.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4.1pt}\renewcommand{\arraystretch}{1.62}
+\begin{tabular}{@{}c@{\hspace{10pt}}r@{\hspace{12pt}}rrrrrrrrrrrrr@{}}
+\toprule
+$F$ & \textsf{\textbf{Left}} & \textcolor{jade}{\sffamily\bfseries 1} & \textcolor{jade}{\sffamily\bfseries 2} & \textcolor{jade}{\sffamily\bfseries 3} & \textcolor{jade}{\sffamily\bfseries 4} & \textcolor{jade}{\sffamily\bfseries 5} & \textcolor{jade}{\sffamily\bfseries 6} & \textcolor{jade}{\sffamily\bfseries 7} & \textcolor{jade}{\sffamily\bfseries 8} & \textcolor{jade}{\sffamily\bfseries 9} & \textcolor{jade}{\sffamily\bfseries 10} & \textcolor{jade}{\sffamily\bfseries 11} & \textcolor{jade}{\sffamily\bfseries 12} & \textcolor{jade}{\sffamily\bfseries 13}\\
+\midrule
+none & $49$ &  &  &  &  &  &  &  &  & $36$ &  &  & $1$ & $12$\\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0.5)--(1,0.5);\fill[ink] (0,0.5) circle (1.6pt);\fill[ink] (1,0.5) circle (1.6pt);\end{tikzpicture} & $-336$ &  &  &  &  &  &  &  & $24$ & $-288$ & $84$ &  & $-12$ & $-144$\\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[line cap=round,line width=6pt,jade!22] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0.5);\draw[ink,line width=.9pt] (0,1)--(1,0.5);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0.5) circle (1.6pt);\end{tikzpicture} & $0$ &  &  &  &  &  &  &  &  & $72$ & $-84$ &  & $12$ & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(0.5,0.9);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (0.5,0.9) circle (1.6pt);\end{tikzpicture} & $672$ & $56$ & $56$ & $112$ & $112$ &  &  &  &  & $180$ &  & $132$ & $24$ & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[line cap=round,line width=6pt,jade!22] (0,0)--(0,1);\draw[line cap=round,line width=6pt,jade!22] (1,0)--(1,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $0$ &  &  &  &  &  & $168$ &  & $-48$ &  & $-168$ &  &  & $48$\\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[line cap=round,line width=6pt,jade!22] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $0$ &  &  &  &  &  &  &  & $-96$ & $144$ & $-336$ &  &  & $288$\\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $168$ &  &  &  &  &  &  &  &  & $72$ &  &  &  & $96$\\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(0.5,0.9);\draw[ink,line width=.9pt] (1,0)--(0.5,0.9);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (0.5,0.9) circle (1.6pt);\end{tikzpicture} & $-224$ & $-56$ & $-56$ & $-112$ &  &  &  &  &  &  &  &  &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[line cap=round,line width=6pt,jade!22] (0,0)--(0,1);\draw[line cap=round,line width=6pt,jade!22] (1,0)--(1,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,0);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $0$ &  &  &  &  &  & $-168$ &  &  &  & $168$ &  &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[line cap=round,line width=6pt,jade!22] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,0);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $0$ &  &  &  &  &  &  &  &  & $-72$ & $336$ & $-264$ &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[line cap=round,line width=6pt,jade!22] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $0$ &  &  &  &  &  &  & $336$ &  & $-72$ &  & $-264$ &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $-224$ & $-56$ & $-56$ &  & $-112$ &  &  &  &  &  &  &  &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $-672$ & $-112$ &  &  & $-224$ &  &  &  &  & $-72$ &  & $-264$ &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,0);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $672$ & $280$ & $56$ &  & $224$ & $112$ &  &  &  &  &  &  &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $168$ & $56$ &  &  & $112$ &  &  &  &  &  &  &  &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $-336$ & $-224$ &  &  & $-112$ &  &  &  &  &  &  &  &  & \\
+\begin{tikzpicture}[x=.42cm,y=.42cm,baseline={([yshift=-.65ex]current bounding box.center)}]\draw[ink,line width=.9pt] (0,0)--(0,1);\draw[ink,line width=.9pt] (0,0)--(1,0);\draw[ink,line width=.9pt] (0,0)--(1,1);\draw[ink,line width=.9pt] (0,1)--(1,0);\draw[ink,line width=.9pt] (0,1)--(1,1);\draw[ink,line width=.9pt] (1,0)--(1,1);\fill[ink] (0,0) circle (1.6pt);\fill[ink] (0,1) circle (1.6pt);\fill[ink] (1,0) circle (1.6pt);\fill[ink] (1,1) circle (1.6pt);\end{tikzpicture} & $56$ & $56$ &  &  &  &  &  &  &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}\end{center}
+\tabcap{1}{The coefficients of (2), all multiplied by $56$. Every row belongs to a graph $F$, drawn as in Figure~1. The column ``Left'' belongs to $p-\frac18$, column $k$ to term $k$ with its coefficient. In every row the entries of the columns $1$ to $13$ add up to the entry on the left.}
+
+\stitle{4}{Five, six and seven rows}
+
+For more rows there are too many terms to print. They were found by linear programming in floating point, rounded, and corrected to an exact solution.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+\textsf{\textbf{Rows}} & \textsf{\textbf{Terms $H_j$}} & \textsf{\textbf{Terms $H'_j$}} & \textsf{\textbf{Terms $H''_j$}} & \textsf{\textbf{Coefficients compared}} & \textsf{\textbf{File}} & \textsf{\textbf{Small version}}\\
+\midrule
+4 & 19 & 13 & 8 & 23 & 2 kB & 13 terms\\
+5 & 167 & 65 & 22 & 139 & 14 kB & 51 terms\\
+6 & 2,071 & 421 & 59 & 1,640 & 196 kB & 310 terms\\
+7 & 41,576 & 3,880 & 374 & 34,816 & 5.8 MB & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tabcap{2}{The size of the identity (1), with exact patterns. The small versions prove the bound with fewer terms: their patterns may leave pairs of labels open, as in Section~3, or have fewer labels.}
+
+\lead{How (1) is checked.} The check is the one of Section~3. Every factor $s(x)$ adds at most one label, so every term involves at most $n$ labels. If both sides have the same coefficient at every graph $F$ on at most $n$ labels, up to renaming labels and rows, then (1) holds for all graphs with weights. This is a finite comparison of fractions. The program \lean{symbolic.py} makes it modulo nine primes whose product is far larger than any numerator that can occur; \lean{second_check.py}, written separately from the definitions, makes it in exact integers and checks all signs. For seven rows each takes less than a minute on one processor. Further programs evaluate both sides from the definitions on random graphs with weights.
+
+\stitle{5}{Only the ring attains the bound}
+
+Let $p=2/2^n$. Then all terms of (1) vanish, and for $n=4$ also all terms of (2). We need three facts.
+\entry{(a)}{\emph{$m(N(x))=\frac12$ for every label $x$.}}
+\entry{(b)}{\emph{No label has neighbours in two different rows.}}
+\entry{(c)}{\emph{If $x\sim y$ and $x'\sim y'$, where $x,x'$ lie in one row and $y,y'$ in another, then $x\sim y'$.}}
+
+\emph{Four rows, by hand.} Term~12 of Figure~1 is $0$, so $s(x)=0$ for every label $x$. This is~(a). Term~6 gives (c). For (b), let $x$ have neighbours $y$ and $z$ in two different rows. If $y\not\sim z$, then term~3 is positive; its fourth label is arbitrary. If $y\sim z$, then term~7 is positive, since the two labels in its common row may both be~$x$.
+
+\emph{Five to seven rows.} The programs \lean{equality.py} and \lean{second_check.py} confirm two facts about the files: every pattern of $n$ labels that does not occur in the ring of $n$ rows is one of the $H_j$, up to renaming labels and rows, and one of the $H'_j$ has all its $n-1$ labels in one row and no adjacencies. The second fact gives $\mathbf E\,s(x)=0$ for a random label $x$ of any row, hence (a). By the first, every pattern of at most $n$ labels that occurs in $G$ also occurs in the ring, since we can add further labels. The ring satisfies (b) and (c), and each of them excludes a pattern of at most four labels. So $G$ satisfies them too.
+
+\emph{The end of the proof.} By (a) and (b) every label has all its neighbours in one other row, and they have weight~$\frac12$. By (c) the labels of row $i$ with neighbours in row $j$ are completely joined to the labels of row $j$ with neighbours in row $i$. If there are such labels, both sets have weight~$\frac12$. So every row consists of two halves, each completely joined to a half of another row, and these two rows are different. The rows therefore form disjoint rings of at least three rows. In a ring of $k$ rows no two chosen labels are adjacent only if all of them lie in the halves joined to the next row, or all in the halves joined to the previous row. This has probability $2/2^k$, so with $C$ rings $p=2^C/2^n$. Hence $C=1$, and the graph is the ring. Conversely, the ring has $p=2/2^n$.\pmark
+
+\stitle{6}{Remarks}
+
+Identities between densities of small patterns are the method of Razborov's flag algebras \cite{Ra}, usually with sums of squares found by semidefinite programming. Here the number of rows is fixed, the identity is exact for every graph, and linear programming is enough. The products $s(y)s(z)$ are needed: without them the same linear programme for $n=4$ gives only about $\frac1{13}$ in place of $\frac18$ (in floating point).
+
+We do not know whether patterns of $n$ labels suffice for every $n$. For $n=8$ we estimate about $1.4$ million patterns, too many for our present method. A proof for all $n$ would need a rule for the coefficients, and we have not found one. Perhaps a reader sees it in Figure~1.
+
+\references
+\bibentry{AD}{Sinity, \emph{Counting independent transversals at twice the maximum degree}, 2026, \href{https://github.com/Sinity/independent-transversals}{paper and code}.}
+\bibentry{BKO}{P.~Buys, R.~J.~Kang and K.~Ozeki, \emph{Reconfiguration of independent transversals}, Random Structures Algorithms \textbf{67} (2025), e70025, \href{https://doi.org/10.1002/rsa.70025}{doi:10.1002/rsa.70025}; \href{https://arxiv.org/abs/2407.04367}{arXiv:2407.04367}.}
+\bibentry{BW}{BeiningWu, notes 2903030 ($n=4$) and 2903033 ($n=5$) on the \href{https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree}{Left to Solve problem page}, 19~December 2026.}
+\bibentry{CHKW}{W.~Cames van Batenburg, P.~Haxell, R.~J.~Kang and R.~Wdowinski, \emph{Supersaturation and reconfiguration diameter of independent transversals}, \href{https://arxiv.org/abs/2611.21966}{arXiv:2611.21966}, 2026.}
+\bibentry{Ra}{A.~A.~Razborov, \href{https://doi.org/10.2178/jsl/1203350785}{\emph{Flag algebras}}, J.\ Symb.\ Log. \textbf{72} (2007), 1239--1282.}
+\bibentry{SPb}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/288}{pull request \#288} (merged), 2026.}
+\bibentry{SPc}{science-prince, ai-math-research-2026, \href{https://github.com/science-prince/ai-math-research-2026/pull/296}{pull request \#296} (open), 2026.}
+\provenance{Sinity directed the project. The mathematics, the computations and this text were produced by AI systems working as coordinated agents. Claude Opus~5.6 agents (Anthropic) found the certificates, wrote the programs and this note, and checked each other's work. No human mathematical review has taken place. Code is released under Apache-2.0 and this note under CC~BY~4.0.}
+\vspace{6pt}
+{\small\sffamily\color{muted}\textbf{MSC 2020:} 05C69 (primary); 05C35, 05C30, 05D15, 68V05.\quad
+\textbf{Keywords:} independent transversal, counting, maximum degree, linear programming certificate, computer-assisted proof.\par}
+\end{document}

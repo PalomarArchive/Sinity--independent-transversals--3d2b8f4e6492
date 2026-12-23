@@ -1,0 +1,63 @@
+name: Four to seven rows
+
+on:
+  push:
+    paths: ["computations/few-rows/**", ".github/workflows/few-rows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: computations/few-rows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: gunzip -k full_7.json.gz
+      - name: Identity, all coefficients
+        run: |
+          for n in 4 5 6 7; do
+            python3 symbolic.py $n | tee out.txt
+            grep -q "IDENTITY HOLDS" out.txt
+          done
+      - name: Signs and the case of equality
+        run: |
+          for n in 4 5 6 7; do
+            python3 equality.py $n | tee out.txt
+            grep -q "exceptions 0 .*True" out.txt
+          done
+      - name: Second program, written independently
+        run: |
+          for n in 4 5 6 7; do
+            python3 second_check.py full_$n.json | tee out.txt
+            grep -q "nonzero differences 0 " out.txt
+            grep -q "without weight 0$" out.txt
+            grep -q "present True$" out.txt
+          done
+          for n in 4 5 6; do
+            python3 second_check_small.py linear_$n.json | tee out.txt
+            grep -q "nonzero differences 0 " out.txt
+          done
+      - name: Both sides on random graphs
+        run: |
+          for n in 4 5 6 7; do
+            python3 check_full.py full_$n.json 3 1 | tee out.txt
+            test "$(grep -c "EQUAL$" out.txt)" = 3
+            python3 second_check_direct.py full_$n.json | tee out.txt
+            test "$(grep -c "(True" out.txt)" = 4
+          done
+          for n in 4 5 6; do
+            python3 check.py linear_$n.json 5 1 | tee out.txt
+            test "$(grep -c "EQUAL$" out.txt)" = 5
+          done
+      - name: Table for four rows
+        run: python3 four_rows.py

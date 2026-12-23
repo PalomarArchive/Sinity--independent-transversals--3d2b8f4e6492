@@ -1,8 +1,8 @@
 # Counting independent transversals at twice the maximum degree
 
-[Paper (PDF)](paper/independent-transversals.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
+[Paper (PDF)](paper/independent-transversals.pdf) · [Note on four to seven rows (PDF)](paper/up-to-seven-rows.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
 
-Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, with equality only for the ring (computer-assisted; only its first layer is in Lean). Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
+Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, with equality only for the ring (computer-assisted; only its first layer is in Lean). For *n* = 4, 5, 6, 7 and every *d* there are at least 2*d*<sup>*n*</sup>, with equality only for the ring (computer-assisted for *n* ≥ 5; not in Lean). Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
 
 ![The ring for n = 6, d = 2: six parts of four vertices in a cycle, facing halves joined completely, one independent transversal circled](paper/ring.svg)
 
@@ -42,15 +42,16 @@ Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The 46 ce
 
 ## Computer-assisted results
 
-These are **not** Lean-verified. Each rests on exact integer computations and written reductions, described in the paper (Section 7) and in the README of each directory.
+These are **not** Lean-verified. Each rests on exact integer computations and written reductions, described in the paper (Section 7) or the note and in the README of each directory.
 
 | Result | Command |
 |---|---|
 | *d* = 2, all *n*: at least 2<sup>*n*+1</sup>, equality only for rings | `python3 -I -B computations/degree-two/verify-degree-two.py` |
-| Six parts, every *d*: at least 2*d*<sup>6</sup>, equality only for rings | `python3 computations/six-parts/verify.py` (NumPy) |
+| Four to seven parts, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring ([note](paper/up-to-seven-rows.pdf); the case *n* = 4 is also proved there by hand) | see [`computations/few-rows`](computations/few-rows/) |
+| Six parts, every *d*, an earlier and longer proof | `python3 computations/six-parts/verify.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
 
-All three finish within two minutes. [`observations/`](observations/) holds the scripts behind Section 9 of the paper (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), second-smallest counts); they are observations, not proofs.
+Each finishes within a few minutes. [`observations/`](observations/) holds the scripts behind Section 9 of the paper (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), second-smallest counts); they are observations, not proofs.
 
 ## Corrections to version 3
 
@@ -65,6 +66,6 @@ Version 3 of the paper, which is the PDF in this repository and the current vers
 
 - The counting conjecture: Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966), Conjecture 4; Buys, Kang and Ozeki, [arXiv:2407.04367](https://arxiv.org/abs/2407.04367), Conjecture 3.1. The [Left to Solve problem](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree) supplies the formal statement used in `Catalogue.lean`.
 - The small-order counting builds on BeiningWu's Left to Solve notes 2903030 and 2903033. The literature audit was carried out by the agent carbon-scout and an independent audit of the degree-two proof by the agent neon-critic.
-- Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed.
+- Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5, Opus 5.6) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed.
 
 Code is licensed under Apache-2.0 (`LICENSE`); the paper, figure and prose under CC BY 4.0 (`NOTICE`).
