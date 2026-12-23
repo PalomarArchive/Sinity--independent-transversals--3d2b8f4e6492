@@ -106,7 +106,46 @@ lemma card_adj_le (G : Graph R) (v : Vertex R) :
   rw [ncard_eq_sum, ← Finset.card_filter] at h
   exact h
 
-variable (G : Graph R) (r : R)
+/-- Order a list of at most two elements by a key (longer lists are left alone). -/
+def sort2 {α : Type} (κ : α → ℕ) : List α → List α
+  | [x, y] => if κ y < κ x then [y, x] else [x, y]
+  | l => l
+
+@[simp] lemma mem_sort2 {α : Type} {κ : α → ℕ} {l : List α} {x : α} : x ∈ sort2 κ l ↔ x ∈ l := by
+  unfold sort2
+  split
+  · split_ifs <;> simp [or_comm]
+  · rfl
+
+@[simp] lemma length_sort2 {α : Type} (κ : α → ℕ) (l : List α) : (sort2 κ l).length = l.length := by
+  unfold sort2
+  split
+  · split_ifs <;> rfl
+  · rfl
+
+lemma nodup_sort2 {α : Type} (κ : α → ℕ) {l : List α} (h : l.Nodup) : (sort2 κ l).Nodup := by
+  unfold sort2
+  split
+  · split_ifs
+    · simp only [List.nodup_cons, List.mem_singleton, List.not_mem_nil, not_false_eq_true,
+        List.nodup_nil, and_true] at h ⊢
+      exact fun e => h e.symm
+    · exact h
+  · exact h
+
+lemma sort2_sorted {α : Type} (κ : α → ℕ) {l : List α} {x y : α} (hl : l.length ≤ 2)
+    (h0 : (sort2 κ l)[0]? = some x) (h1 : (sort2 κ l)[1]? = some y) : κ x ≤ κ y := by
+  match l, hl with
+  | [], _ => simp [sort2] at h0
+  | [_], _ => simp [sort2] at h1
+  | [a, b], _ =>
+    simp only [sort2] at h0 h1
+    split_ifs at h0 h1 with hc
+    · simp at h0 h1; subst h0 h1; omega
+    · simp at h0 h1; subst h0 h1; omega
+  | _ :: _ :: _ :: _, hl => simp at hl
+
+variable (κ : Vertex R → ℕ) (G : Graph R) (r : R)
 
 /-- Outside neighbours of label `a` of row `r`. -/
 def nbrs (a : Label) : Finset (Vertex ↥(({r} : Finset R)ᶜ)) :=
@@ -122,31 +161,32 @@ lemma nbrs_card (a : Label) : (nbrs G r a).card ≤ 2 := by
   · intro u _ v _ h
     exact includeV_inj h
 
-/-- The outside label occupying slot `s` (slots `2a`, `2a+1` belong to label `a`). -/
+/-- The outside label occupying slot `s` (slots `2a`, `2a+1` belong to label `a`); the two
+neighbours of a label are ordered by the key `κ`. -/
 def nb (s : ℕ) : Option (Vertex ↥(({r} : Finset R)ᶜ)) :=
-  if s < 8 then (nbrs G r (slotLab s)).toList[s % 2]? else none
+  if s < 8 then (sort2 (fun u => κ (includeV u)) (nbrs G r (slotLab s)).toList)[s % 2]? else none
 
-variable {G r}
+variable {κ G r}
 
-lemma nb_spec {s : ℕ} {u} (h : nb G r s = some u) :
+lemma nb_spec {s : ℕ} {u} (h : nb κ G r s = some u) :
     s < 8 ∧ G.adj (r, slotLab s) (includeV u) := by
   unfold nb at h
   by_cases hs : s < 8
-  · rw [if_pos hs] at h
+  · rw [ite_eq_left hs] at h
     have hm := List.mem_of_getElem? h
-    rw [Finset.mem_toList, nbrs, Finset.mem_filter] at hm
+    rw [mem_sort2, Finset.mem_toList, nbrs, Finset.mem_filter] at hm
     exact ⟨hs, hm.2⟩
-  · rw [if_neg hs] at h
+  · rw [ite_eq_right hs] at h
     cases h
 
 lemma nb_of_adj {a : Label} {u} (h : G.adj (r, a) (includeV u)) :
-    ∃ s, s < 8 ∧ slotLab s = a ∧ nb G r s = some u := by
-  have hm : u ∈ (nbrs G r a).toList := by
-    rw [Finset.mem_toList, nbrs, Finset.mem_filter]
+    ∃ s, s < 8 ∧ slotLab s = a ∧ nb κ G r s = some u := by
+  have hm : u ∈ sort2 (fun u => κ (includeV u)) (nbrs G r a).toList := by
+    rw [mem_sort2, Finset.mem_toList, nbrs, Finset.mem_filter]
     exact ⟨Finset.mem_univ _, h⟩
   obtain ⟨i, hi, hiu⟩ := List.mem_iff_getElem.mp hm
-  have hlen : (nbrs G r a).toList.length ≤ 2 := by
-    rw [Finset.length_toList]; exact nbrs_card G r a
+  have hlen : (sort2 (fun u => κ (includeV u)) (nbrs G r a).toList).length ≤ 2 := by
+    rw [length_sort2, Finset.length_toList]; exact nbrs_card G r a
   have ha := a.isLt
   have hsl : slotLab (2 * a.val + i) = a := by
     apply Fin.ext
@@ -155,25 +195,39 @@ lemma nb_of_adj {a : Label} {u} (h : G.adj (r, a) (includeV u)) :
   refine ⟨2 * a.val + i, by omega, hsl, ?_⟩
   have h8 : 2 * a.val + i < 8 := by omega
   unfold nb
-  rw [if_pos h8, hsl, show (2 * a.val + i) % 2 = i by omega,
+  rw [ite_eq_left h8, hsl, show (2 * a.val + i) % 2 = i by omega,
     List.getElem?_eq_getElem hi, hiu]
 
-lemma nb_inj {s t : ℕ} {u} (hs : nb G r s = some u) (ht : nb G r t = some u)
+lemma nb_inj {s t : ℕ} {u} (hs : nb κ G r s = some u) (ht : nb κ G r t = some u)
     (hl : slotLab s = slotLab t) : s = t := by
   have hs8 := (nb_spec hs).1
   have ht8 := (nb_spec ht).1
   unfold nb at hs ht
-  rw [if_pos hs8] at hs
-  rw [if_pos ht8, ← hl] at ht
-  have hnd := Finset.nodup_toList (nbrs G r (slotLab s))
+  rw [ite_eq_left hs8] at hs
+  rw [ite_eq_left ht8, ← hl] at ht
+  have hnd := nodup_sort2 (fun u => κ (includeV u)) (Finset.nodup_toList (nbrs G r (slotLab s)))
   obtain ⟨h1, e1⟩ := List.getElem?_eq_some_iff.mp hs
   obtain ⟨h2, e2⟩ := List.getElem?_eq_some_iff.mp ht
   have hmod := (hnd.getElem_inj_iff).mp (e1.trans e2.symm)
   have hv : s / 2 % 4 = t / 2 % 4 := congrArg Fin.val hl
   omega
 
-lemma nb_three {s t w : ℕ} {u} (hs : nb G r s = some u) (ht : nb G r t = some u)
-    (hw : nb G r w = some u) (hst : s ≠ t) (hsw : s ≠ w) (htw : t ≠ w) : False := by
+/-- The two slots of a label are ordered by the key. -/
+lemma nb_sorted {a : ℕ} {u v} (h0 : nb κ G r (2 * a) = some u)
+    (h1 : nb κ G r (2 * a + 1) = some v) : κ (includeV u) ≤ κ (includeV v) := by
+  have h8 := (nb_spec h1).1
+  have hl : slotLab (2 * a + 1) = slotLab (2 * a) := by
+    apply Fin.ext
+    simp only [slotLab]
+    omega
+  unfold nb at h0 h1
+  rw [ite_eq_left (by omega), show 2 * a % 2 = 0 by omega] at h0
+  rw [ite_eq_left h8, hl, show (2 * a + 1) % 2 = 1 by omega] at h1
+  exact sort2_sorted (fun u => κ (includeV u))
+    (by rw [Finset.length_toList]; exact nbrs_card G r _) h0 h1
+
+lemma nb_three {s t w : ℕ} {u} (hs : nb κ G r s = some u) (ht : nb κ G r t = some u)
+    (hw : nb κ G r w = some u) (hst : s ≠ t) (hsw : s ≠ w) (htw : t ≠ w) : False := by
   have l1 : slotLab s ≠ slotLab t := fun h => hst (nb_inj hs ht h)
   have l2 : slotLab s ≠ slotLab w := fun h => hsw (nb_inj hs hw h)
   have l3 : slotLab t ≠ slotLab w := fun h => htw (nb_inj ht hw h)
@@ -194,51 +248,51 @@ lemma nb_three {s t w : ℕ} {u} (hs : nb G r s = some u) (ht : nb G r t = some 
   have := Finset.card_le_card hsub
   omega
 
-variable (G r)
+variable (κ G r)
 
 /-- The other slot of the outside label at slot `s`, or `s` itself. -/
 def pairOf (s : ℕ) : ℕ :=
-  if h : ∃ t, t < 8 ∧ t ≠ s ∧ ∃ u, nb G r s = some u ∧ nb G r t = some u then h.choose else s
+  if h : ∃ t, t < 8 ∧ t ≠ s ∧ ∃ u, nb κ G r s = some u ∧ nb κ G r t = some u then h.choose else s
 
-variable {G r}
+variable {κ G r}
 
-lemma pairOf_uniq {s t : ℕ} {u} (hs : nb G r s = some u) (ht : nb G r t = some u)
-    (hts : t ≠ s) : pairOf G r s = t := by
-  have ex : ∃ t, t < 8 ∧ t ≠ s ∧ ∃ u, nb G r s = some u ∧ nb G r t = some u :=
+lemma pairOf_uniq {s t : ℕ} {u} (hs : nb κ G r s = some u) (ht : nb κ G r t = some u)
+    (hts : t ≠ s) : pairOf κ G r s = t := by
+  have ex : ∃ t, t < 8 ∧ t ≠ s ∧ ∃ u, nb κ G r s = some u ∧ nb κ G r t = some u :=
     ⟨t, (nb_spec ht).1, hts, u, hs, ht⟩
   unfold pairOf
-  rw [dif_pos ex]
+  rw [dite_eq_left ex]
   obtain ⟨_, hne, u', hs', ht'⟩ := ex.choose_spec
   rw [hs] at hs'
   obtain rfl := Option.some_inj.mp hs'
   by_contra hne'
   exact nb_three hs ht ht' (Ne.symm hts) (Ne.symm hne) (Ne.symm hne')
 
-lemma pairOf_ne {s : ℕ} (h : pairOf G r s ≠ s) :
-    pairOf G r s < 8 ∧ ∃ u, nb G r s = some u ∧ nb G r (pairOf G r s) = some u := by
-  by_cases ex : ∃ t, t < 8 ∧ t ≠ s ∧ ∃ u, nb G r s = some u ∧ nb G r t = some u
+lemma pairOf_ne {s : ℕ} (h : pairOf κ G r s ≠ s) :
+    pairOf κ G r s < 8 ∧ ∃ u, nb κ G r s = some u ∧ nb κ G r (pairOf κ G r s) = some u := by
+  by_cases ex : ∃ t, t < 8 ∧ t ≠ s ∧ ∃ u, nb κ G r s = some u ∧ nb κ G r t = some u
   · have hc := ex.choose_spec
     unfold pairOf
-    rw [dif_pos ex]
+    rw [dite_eq_left ex]
     exact ⟨hc.1, hc.2.2⟩
   · exfalso
     apply h
     unfold pairOf
-    rw [dif_neg ex]
+    rw [dite_eq_right ex]
 
-lemma pairOf_lt {s : ℕ} (hs : s < 8) : pairOf G r s < 8 := by
-  by_cases h : pairOf G r s = s
+lemma pairOf_lt {s : ℕ} (hs : s < 8) : pairOf κ G r s < 8 := by
+  by_cases h : pairOf κ G r s = s
   · rw [h]; exact hs
   · exact (pairOf_ne h).1
 
-lemma pairOf_invol {s : ℕ} (_hs : s < 8) : pairOf G r (pairOf G r s) = s := by
-  by_cases h : pairOf G r s = s
+lemma pairOf_invol {s : ℕ} (_hs : s < 8) : pairOf κ G r (pairOf κ G r s) = s := by
+  by_cases h : pairOf κ G r s = s
   · rw [h]; exact h
   · obtain ⟨_, u, h1, h2⟩ := pairOf_ne h
     exact pairOf_uniq h2 h1 (Ne.symm h)
 
-lemma pairOf_lab {s : ℕ} : pairOf G r s = s ∨ pairOf G r s / 2 ≠ s / 2 := by
-  by_cases h : pairOf G r s = s
+lemma pairOf_lab {s : ℕ} : pairOf κ G r s = s ∨ pairOf κ G r s / 2 ≠ s / 2 := by
+  by_cases h : pairOf κ G r s = s
   · exact Or.inl h
   · right
     obtain ⟨_, u, h1, h2⟩ := pairOf_ne h
@@ -246,62 +300,62 @@ lemma pairOf_lab {s : ℕ} : pairOf G r s = s ∨ pairOf G r s / 2 ≠ s / 2 := 
     apply h
     exact nb_inj h2 h1 (Fin.ext (by simp only [slotLab]; rw [heq]))
 
-lemma slot_cases {s t : ℕ} {u} (hs : nb G r s = some u) (ht : nb G r t = some u) :
-    t = s ∨ t = pairOf G r s := by
+lemma slot_cases {s t : ℕ} {u} (hs : nb κ G r s = some u) (ht : nb κ G r t = some u) :
+    t = s ∨ t = pairOf κ G r s := by
   by_cases h : t = s
   · exact Or.inl h
   · exact Or.inr (pairOf_uniq hs ht h).symm
 
-variable (G r)
+variable (κ G r)
 
 /-- The slot pairing of row `r`. -/
-def pairing : List ℕ := (List.range 8).map (pairOf G r)
+def pairing : List ℕ := (List.range 8).map (pairOf κ G r)
 
 /-- Each outside label at its smaller slot. -/
 def slotF (s : ℕ) : Option (Vertex ↥(({r} : Finset R)ᶜ)) :=
-  if s ≤ pairOf G r s then nb G r s else none
+  if s ≤ pairOf κ G r s then nb κ G r s else none
 
-variable {G r}
+variable {κ G r}
 
-lemma partner_pairing {s : ℕ} (hs : s < 8) : partner (pairing G r) s = pairOf G r s := by
+lemma partner_pairing {s : ℕ} (hs : s < 8) : partner (pairing κ G r) s = pairOf κ G r s := by
   simp [partner, pairing, List.getD_eq_getElem?_getD, hs]
 
 lemma toB_D_getD (p : List ℕ) {s : ℕ} (hs : s < 8) : (toB p).D.getD s [] = slotD p s := by
   simp [toB, List.getD_eq_getElem?_getD, hs]
 
-lemma slotF_some {s : ℕ} {u} (h : slotF G r s = some u) :
-    s ≤ pairOf G r s ∧ nb G r s = some u := by
+lemma slotF_some {s : ℕ} {u} (h : slotF κ G r s = some u) :
+    s ≤ pairOf κ G r s ∧ nb κ G r s = some u := by
   unfold slotF at h
-  by_cases hc : s ≤ pairOf G r s
-  · rw [if_pos hc] at h; exact ⟨hc, h⟩
-  · rw [if_neg hc] at h; cases h
+  by_cases hc : s ≤ pairOf κ G r s
+  · rw [ite_eq_left hc] at h; exact ⟨hc, h⟩
+  · rw [ite_eq_right hc] at h; cases h
 
 lemma okNext_pairing {t : ℕ} (ht : t < 8) :
-    okNext ((List.range t).map (pairOf G r)) (pairOf G r t) = true := by
-  have hget : ∀ j < t, ((List.range t).map (pairOf G r)).getD j 8 = pairOf G r j := by
+    okNext ((List.range t).map (pairOf κ G r)) (pairOf κ G r t) = true := by
+  have hget : ∀ j < t, ((List.range t).map (pairOf κ G r)).getD j 8 = pairOf κ G r j := by
     intro j hj
     simp [List.getD_eq_getElem?_getD, hj]
   unfold okNext
   simp only [List.length_map, List.length_range, Bool.and_eq_true, Bool.or_eq_true,
     decide_eq_true_eq, beq_iff_eq, bne_iff_ne, ne_eq, List.all_eq_true, List.mem_range]
   refine ⟨⟨⟨pairOf_lt ht, pairOf_lab⟩, ?_⟩, ?_⟩
-  · by_cases hle : t ≤ pairOf G r t
+  · by_cases hle : t ≤ pairOf κ G r t
     · exact Or.inl hle
     · right
       rw [hget _ (by omega), pairOf_invol ht]
   · intro j hj
     rw [hget j hj]
-    by_cases hj' : pairOf G r j = t
+    by_cases hj' : pairOf κ G r j = t
     · right
       rw [← hj', pairOf_invol (by omega)]
     · left
       exact hj'
 
-lemma leaf_pairing : leaf (pairing G r) = true :=
-  enum_leaf (pairOf G r) 8 0 rfl (by simpa using all_pairings)
+lemma leaf_pairing : leaf (pairing κ G r) = true :=
+  enum_leaf (pairOf κ G r) 8 0 rfl (by simpa using all_pairings)
     fun _ _ ht => okNext_pairing ht
 
-theorem realizes : Realizes G {r} (toB (pairing G r)) (fun _ => r) (slotF G r) where
+theorem realizes : Realizes G {r} (toB (pairing κ G r)) (fun _ => r) (slotF κ G r) where
   card := by simp [toB]
   rows_inj := by
     intro i hi j hj _
@@ -330,18 +384,18 @@ theorem realizes : Realizes G {r} (toB (pairing G r)) (fun _ => r) (slotF G r) w
     rw [toB_D_getD _ hi8]
     unfold slotD
     rw [partner_pairing hi8]
-    have back : ∀ s, nb G r s = some u → G.adj (includeV u) (lab (fun _ => r) (s / 2)) :=
+    have back : ∀ s, nb κ G r s = some u → G.adj (includeV u) (lab (fun _ => r) (s / 2)) :=
       fun s hs => G.symm (nb_spec hs).2
-    have fwd : G.adj (includeV u) (lab (fun _ => r) a) → ∃ s, nb G r s = some u ∧ s / 2 = a := by
+    have fwd : G.adj (includeV u) (lab (fun _ => r) a) → ∃ s, nb κ G r s = some u ∧ s / 2 = a := by
       intro hadj
       obtain ⟨s, hs8, hsl, hs⟩ := nb_of_adj (G.symm hadj)
       refine ⟨s, hs, ?_⟩
       have := congrArg Fin.val hsl
       simp only [slotLab] at this
       omega
-    by_cases hp : pairOf G r i = i
-    · have c1 : (pairOf G r i == i) = true := by simp [hp]
-      rw [if_pos c1]
+    by_cases hp : pairOf κ G r i = i
+    · have c1 : (pairOf κ G r i == i) = true := by simp [hp]
+      rw [ite_eq_left c1]
       constructor
       · intro hm
         rw [List.mem_singleton] at hm
@@ -353,9 +407,9 @@ theorem realizes : Realizes G {r} (toB (pairing G r)) (fun _ => r) (slotF G r) w
         rcases slot_cases hnb hs with rfl | h
         · exact hsa.symm
         · rw [hp] at h; subst h; exact hsa.symm
-    · have hlt : i < pairOf G r i := by omega
-      have c2 : ¬ (pairOf G r i == i) = true := by simp [hp]
-      rw [if_neg c2, if_pos hlt]
+    · have hlt : i < pairOf κ G r i := by omega
+      have c2 : ¬ (pairOf κ G r i == i) = true := by simp [hp]
+      rw [ite_eq_right c2, ite_eq_left hlt]
       obtain ⟨_, u', h1', h2'⟩ := pairOf_ne hp
       rw [hnb] at h1'
       obtain rfl := Option.some_inj.mp h1'
@@ -372,19 +426,19 @@ theorem realizes : Realizes G {r} (toB (pairing G r)) (fun _ => r) (slotF G r) w
   cover := by
     intro u a _ hadj
     obtain ⟨s, hs8, _, hs⟩ := nb_of_adj (G.symm hadj)
-    by_cases hle : s ≤ pairOf G r s
+    by_cases hle : s ≤ pairOf κ G r s
     · refine ⟨s, ?_⟩
       unfold slotF
-      rw [if_pos hle]
+      rw [ite_eq_left hle]
       exact hs
-    · have hne : pairOf G r s ≠ s := by omega
+    · have hne : pairOf κ G r s ≠ s := by omega
       obtain ⟨_, u', h1, h2⟩ := pairOf_ne hne
       rw [hs] at h1
       obtain rfl := Option.some_inj.mp h1
-      refine ⟨pairOf G r s, ?_⟩
+      refine ⟨pairOf κ G r s, ?_⟩
       unfold slotF
-      have hle' : pairOf G r s ≤ s := by omega
-      rw [pairOf_invol hs8, if_pos hle']
+      have hle' : pairOf κ G r s ≤ s := by omega
+      rw [pairOf_invol hs8, ite_eq_left hle']
       exact h2
   internal := by
     intro a _ a' _ hadj
@@ -395,29 +449,29 @@ theorem realizes : Realizes G {r} (toB (pairing G r)) (fun _ => r) (slotF G r) w
 
 /-! ## Donors -/
 
-variable (G r)
+variable (κ G r)
 
 /-- The outside label at slot `s`, as a vertex of `G`. -/
-def dv (s : ℕ) : Vertex R := ((nb G r s).map includeV).getD (r, 0)
+def dv (s : ℕ) : Vertex R := ((nb κ G r s).map includeV).getD (r, 0)
 
 /-- The labels hit by the outside label at slot `s`. -/
-def hitsA (s : ℕ) : Finset Label := {slotLab s, slotLab (pairOf G r s)}
+def hitsA (s : ℕ) : Finset Label := {slotLab s, slotLab (pairOf κ G r s)}
 
 /-- Smaller slots of the outside labels with two slots. -/
-def donorSlots : Finset ℕ := (Finset.range 8).filter fun s => s < pairOf G r s
+def donorSlots : Finset ℕ := (Finset.range 8).filter fun s => s < pairOf κ G r s
 
-variable {G r}
+variable {κ G r}
 
-lemma mem_donorSlots {s : ℕ} : s ∈ donorSlots G r ↔ s < 8 ∧ s < pairOf G r s := by
+lemma mem_donorSlots {s : ℕ} : s ∈ donorSlots κ G r ↔ s < 8 ∧ s < pairOf κ G r s := by
   simp [donorSlots]
 
-lemma donor_some {s : ℕ} (hs : s ∈ donorSlots G r) :
-    ∃ u, nb G r s = some u ∧ nb G r (pairOf G r s) = some u ∧ dv G r s = includeV u := by
+lemma donor_some {s : ℕ} (hs : s ∈ donorSlots κ G r) :
+    ∃ u, nb κ G r s = some u ∧ nb κ G r (pairOf κ G r s) = some u ∧ dv κ G r s = includeV u := by
   rw [mem_donorSlots] at hs
-  obtain ⟨_, u, h1, h2⟩ := pairOf_ne (G := G) (r := r) (s := s) (by omega)
+  obtain ⟨_, u, h1, h2⟩ := pairOf_ne (κ := κ) (G := G) (r := r) (s := s) (by omega)
   exact ⟨u, h1, h2, by simp [dv, h1]⟩
 
-lemma hits_dv {s : ℕ} (hs : s ∈ donorSlots G r) : hits G r (dv G r s) = hitsA G r s := by
+lemma hits_dv {s : ℕ} (hs : s ∈ donorSlots κ G r) : hits G r (dv κ G r s) = hitsA κ G r s := by
   obtain ⟨u, h1, h2, hd⟩ := donor_some hs
   rw [hd]
   ext a
@@ -433,7 +487,7 @@ lemma hits_dv {s : ℕ} (hs : s ∈ donorSlots G r) : hits G r (dv G r s) = hits
     · exact G.symm (nb_spec h1).2
     · exact G.symm (nb_spec h2).2
 
-lemma dv_injOn : Set.InjOn (dv G r) (donorSlots G r) := by
+lemma dv_injOn : Set.InjOn (dv κ G r) (donorSlots κ G r) := by
   intro s hs t ht h
   obtain ⟨u, h1, _, hd1⟩ := donor_some hs
   obtain ⟨v, h1', _, hd2⟩ := donor_some ht
@@ -448,7 +502,7 @@ lemma dv_injOn : Set.InjOn (dv G r) (donorSlots G r) := by
     rw [pairOf_invol hs'.1] at ht'
     omega
 
-lemma donors_eq : donors G r = (donorSlots G r).image (dv G r) := by
+lemma donors_eq : donors G r = (donorSlots κ G r).image (dv κ G r) := by
   ext v
   simp only [donors, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
   constructor
@@ -464,8 +518,8 @@ lemma donors_eq : donors G r = (donorSlots G r).image (dv G r) := by
     have hu : includeV u = v := rfl
     have ha' : G.adj (includeV u) (r, a) := ha
     have hb' : G.adj (includeV u) (r, b) := hb
-    obtain ⟨s, hs8, hsa, hs⟩ := nb_of_adj (G.symm ha')
-    obtain ⟨t, ht8, htb, ht⟩ := nb_of_adj (G.symm hb')
+    obtain ⟨s, hs8, hsa, hs⟩ := nb_of_adj (κ := κ) (G.symm ha')
+    obtain ⟨t, ht8, htb, ht⟩ := nb_of_adj (κ := κ) (G.symm hb')
     have hst : t ≠ s := by
       intro e
       subst e
@@ -495,12 +549,12 @@ lemma nodupB_spec : ∀ {l : List (ℕ × ℕ)}, nodupB l = true → l.Nodup
       have := List.contains_iff_mem.mpr hm
       simp_all
 
-lemma pairsOf_pairing : pairsOf (pairing G r) =
-    ((List.range 8).filter fun s => decide (s < pairOf G r s)).map
-      fun s => (min (s / 2) (pairOf G r s / 2), max (s / 2) (pairOf G r s / 2)) := by
+lemma pairsOf_pairing : pairsOf (pairing κ G r) =
+    ((List.range 8).filter fun s => decide (s < pairOf κ G r s)).map
+      fun s => (min (s / 2) (pairOf κ G r s / 2), max (s / 2) (pairOf κ G r s / 2)) := by
   unfold pairsOf
-  have hf : (List.range 8).filter (fun s => decide (s < partner (pairing G r) s)) =
-      (List.range 8).filter (fun s => decide (s < pairOf G r s)) := by
+  have hf : (List.range 8).filter (fun s => decide (s < partner (pairing κ G r) s)) =
+      (List.range 8).filter (fun s => decide (s < pairOf κ G r s)) := by
     apply List.filter_congr
     intro s hs
     rw [partner_pairing (List.mem_range.mp hs)]
@@ -509,20 +563,21 @@ lemma pairsOf_pairing : pairsOf (pairing G r) =
   intro s hs
   rw [partner_pairing (List.mem_range.mp (List.mem_filter.mp hs).1)]
 
-lemma allowed_of_abs (h : allowedAbs (pairing G r) = true) : AllowedDonors G r := by
-  let Tl := (List.range 8).filter fun s => decide (s < pairOf G r s)
-  let g : ℕ → ℕ × ℕ := fun s => (min (s / 2) (pairOf G r s / 2), max (s / 2) (pairOf G r s / 2))
-  have hps : pairsOf (pairing G r) = Tl.map g := pairsOf_pairing
+lemma allowed_of_abs (h : allowedAbs (pairing κ G r) = true) : AllowedDonors G r := by
+  let Tl := (List.range 8).filter fun s => decide (s < pairOf κ G r s)
+  let g : ℕ → ℕ × ℕ := fun s => (min (s / 2) (pairOf κ G r s / 2), max (s / 2) (pairOf κ G r s / 2))
+  have hps : pairsOf (pairing κ G r) = Tl.map g := pairsOf_pairing
   have hTnd : Tl.Nodup := List.nodup_range.filter _
-  have hT : Tl.toFinset = donorSlots G r := by
+  have hT : Tl.toFinset = donorSlots κ G r := by
     ext s
     simp [Tl, donorSlots]
   have hcard : (donors G r).card = Tl.length := by
-    rw [donors_eq, Finset.card_image_of_injOn dv_injOn, ← hT, List.toFinset_card_of_nodup hTnd]
-  have hbu : (donors G r).biUnion (hits G r) = (donorSlots G r).biUnion (hitsA G r) := by
-    rw [donors_eq, Finset.image_biUnion]
+    rw [donors_eq (κ := κ), Finset.card_image_of_injOn dv_injOn, ← hT,
+      List.toFinset_card_of_nodup hTnd]
+  have hbu : (donors G r).biUnion (hits G r) = (donorSlots κ G r).biUnion (hitsA κ G r) := by
+    rw [donors_eq (κ := κ), Finset.image_biUnion]
     exact Finset.biUnion_congr rfl fun s hs => hits_dv hs
-  have hlabcard : ((donorSlots G r).biUnion (hitsA G r)).card = labelsHit (Tl.map g) := by
+  have hlabcard : ((donorSlots κ G r).biUnion (hitsA κ G r)).card = labelsHit (Tl.map g) := by
     unfold labelsHit
     let Q : ℕ → Bool := fun a => (Tl.map g).any fun q => q.1 == a || q.2 == a
     have hnd4 : ((List.range 4).filter Q).Nodup := List.nodup_range.filter _
@@ -535,15 +590,15 @@ lemma allowed_of_abs (h : allowedAbs (pairing G r) = true) : AllowedDonors G r :
       decide_eq_true_eq, g]
     constructor
     · rintro ⟨a, ⟨s, ⟨hs8, hsp⟩, ha⟩, rfl⟩
-      have hp8 := pairOf_lt (G := G) (r := r) hs8
+      have hp8 := pairOf_lt (κ := κ) (G := G) (r := r) hs8
       refine ⟨a.isLt, _, ⟨s, ⟨hs8, hsp⟩, rfl⟩, ?_⟩
       rcases ha with rfl | rfl <;> simp only [slotLab] <;> omega
     · rintro ⟨hn4, q, ⟨s, ⟨hs8, hsp⟩, rfl⟩, hq⟩
-      have hp8 := pairOf_lt (G := G) (r := r) hs8
+      have hp8 := pairOf_lt (κ := κ) (G := G) (r := r) hs8
       by_cases hc : s / 2 = n
       · refine ⟨slotLab s, ⟨s, ⟨hs8, hsp⟩, Or.inl rfl⟩, ?_⟩
         simp only [slotLab]; omega
-      · refine ⟨slotLab (pairOf G r s), ⟨s, ⟨hs8, hsp⟩, Or.inr rfl⟩, ?_⟩
+      · refine ⟨slotLab (pairOf κ G r s), ⟨s, ⟨hs8, hsp⟩, Or.inr rfl⟩, ?_⟩
         simp only [slotLab]; omega
   unfold allowedAbs at h
   rw [hps] at h
@@ -552,23 +607,23 @@ lemma allowed_of_abs (h : allowedAbs (pairing G r) = true) : AllowedDonors G r :
   unfold AllowedDonors
   rcases h with hnil | ⟨⟨hlen, hnd⟩, hlab⟩
   · left
-    rw [donors_eq, ← hT, hnil]
+    rw [donors_eq (κ := κ), ← hT, hnil]
     simp
   · right
     refine ⟨by rw [hcard]; exact hlen, ?_, by rw [hbu, hlabcard]; exact hlab⟩
     intro x hx y hy hxy
-    rw [Finset.mem_coe, donors_eq, Finset.mem_image] at hx hy
+    rw [Finset.mem_coe, donors_eq (κ := κ), Finset.mem_image] at hx hy
     obtain ⟨s, hs, rfl⟩ := hx
     obtain ⟨t, ht, rfl⟩ := hy
     rw [hits_dv hs, hits_dv ht] at hxy
     have hs' := mem_donorSlots.mp hs
     have ht' := mem_donorSlots.mp ht
-    have hps8 := pairOf_lt (G := G) (r := r) hs'.1
-    have hpt8 := pairOf_lt (G := G) (r := r) ht'.1
-    have m1 : slotLab s ∈ hitsA G r t := by rw [← hxy]; simp [hitsA]
-    have m2 : slotLab (pairOf G r s) ∈ hitsA G r t := by rw [← hxy]; simp [hitsA]
-    have m3 : slotLab t ∈ hitsA G r s := by rw [hxy]; simp [hitsA]
-    have m4 : slotLab (pairOf G r t) ∈ hitsA G r s := by rw [hxy]; simp [hitsA]
+    have hps8 := pairOf_lt (κ := κ) (G := G) (r := r) hs'.1
+    have hpt8 := pairOf_lt (κ := κ) (G := G) (r := r) ht'.1
+    have m1 : slotLab s ∈ hitsA κ G r t := by rw [← hxy]; simp [hitsA]
+    have m2 : slotLab (pairOf κ G r s) ∈ hitsA κ G r t := by rw [← hxy]; simp [hitsA]
+    have m3 : slotLab t ∈ hitsA κ G r s := by rw [hxy]; simp [hitsA]
+    have m4 : slotLab (pairOf κ G r t) ∈ hitsA κ G r s := by rw [hxy]; simp [hitsA]
     simp only [hitsA, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff, slotLab] at m1 m2 m3 m4
     have hg : g s = g t := by
       simp only [g, Prod.mk.injEq]
@@ -581,20 +636,26 @@ lemma allowed_of_abs (h : allowedAbs (pairing G r) = true) : AllowedDonors G r :
 end OneRow
 
 open OneRow in
+/-- The one-row restriction in abstract form, for any slot order `κ`: the slot
+pairing of every row passes `allowedAbs`. -/
+theorem one_row_abs (κ : Vertex R → ℕ) (G : Graph R) (r : R)
+    (hs : ∀ G' : Graph ↥(({r} : Finset R)ᶜ), Bound G') (hG : ¬ Bound G) :
+    Cert.OneRow.allowedAbs (pairing κ G r) = true := by
+  by_contra hA
+  apply hG
+  have hA' : Cert.OneRow.allowedAbs (pairing κ G r) = false := by simpa using hA
+  have hleaf := leaf_pairing (κ := κ) (G := G) (r := r)
+  simp only [Cert.OneRow.leaf, hA', Bool.false_or] at hleaf
+  split at hleaf
+  · exact bound_of_cert realizes hleaf hs
+  · cases hleaf
+
+open OneRow in
 /-- **One-row donor restriction.** -/
 theorem one_row_restriction (G : Graph R) (r : R)
     (hs : ∀ G' : Graph ↥(({r} : Finset R)ᶜ), Bound G') (hG : ¬ Bound G) :
-    AllowedDonors G r := by
-  by_cases hA : Cert.OneRow.allowedAbs (pairing G r) = true
-  · exact allowed_of_abs hA
-  · exfalso
-    apply hG
-    have hA' : Cert.OneRow.allowedAbs (pairing G r) = false := by simpa using hA
-    have hleaf := leaf_pairing (G := G) (r := r)
-    simp only [Cert.OneRow.leaf, hA', Bool.false_or] at hleaf
-    split at hleaf
-    · exact bound_of_cert realizes hleaf hs
-    · cases hleaf
+    AllowedDonors G r :=
+  allowed_of_abs (one_row_abs (fun _ => 0) G r hs hG)
 
 /-- The sharp bound for every graph with exactly `n` rows. -/
 def BoundAt (n : ℕ) : Prop :=

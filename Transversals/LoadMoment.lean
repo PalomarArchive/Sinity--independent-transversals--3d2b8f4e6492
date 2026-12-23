@@ -70,7 +70,7 @@ theorem Control.monomial (hc : Control Bad S h) (J : Finset ι)
   have hJ := hc J (fun u => ∏ i ∈ J, f i (u i))
     (fun u => prod_nonneg (fun i _ => hf i (u i)))
     (fun u v he => prod_congr rfl fun i hi => congrArg (f i) (he i hi))
-  rw [avg_product, mul_comm h, exp_nat_mul] at hJ
+  rw [avg_product, mul_comm h, exp_natCast_mul] at hJ
   rw [prod_mul_distrib, prod_const]
   exact hJ
 
@@ -173,7 +173,7 @@ theorem Control.load_risk (hc : Control Bad S h) (e : κ)
   intro u
   by_cases hbad : Bad e u
   · simp [hbad, he u hbad]
-  · simp only [if_neg hbad]
+  · simp only [ite_eq_right hbad]
     split <;> simp
 
 /-- A threshold separated from the inflated mean by b*d has exponential

@@ -36,10 +36,9 @@ definition below is copied verbatim from the development.
   label has at most `δ d` neighbours in each other row, for an absolute `δ > 0`;
   and when every row contains `d` labels forming an independent set across rows.
 * **Coin inequality** behind the binary elimination step.
-* **Degree two.** For `d = 2` only the *components* listed below are proved. The
-  full degree-two theorem (`MainBound`) is a computer-assisted result and is
-  **not** proved in Lean; `catalogue_of_mainBound` and `mainBound_of_restricted`
-  are the formal reductions to it.
+* **Degree two.** For `d = 2` the conjecture holds for every `n ≥ 1`, and for
+  `n ≥ 3` equality holds exactly for the rings; the consequence for list
+  colourings with four colours per vertex.
 * **A prescribed label need not extend** in `d^(n-1)` ways.
 -/
 
@@ -169,7 +168,7 @@ end
 
 end Transversals
 
-/-! ## Maximum degree two: verified components -/
+/-! ## Maximum degree two -/
 
 noncomputable section
 open Classical
@@ -211,108 +210,57 @@ def Ring (G : Graph R) : Prop :=
       (σ i = j ∧ (p i a).1 = true ∧ (p j b).1 = false) ∨
       (σ j = i ∧ (p j b).1 = true ∧ (p i a).1 = false)
 
-/-- The conjectured bound `N ≥ 2^(n+1)`. -/
+/-- The bound `N ≥ 2 ^ (n + 1)`. -/
 def Bound [Fintype R] (G : Graph R) : Prop :=
   2 ^ (Fintype.card R + 1) ≤ count G
 
-/-- Equality in the conjectured bound. -/
+/-- Equality in the bound. -/
 def Sharp [Fintype R] (G : Graph R) : Prop :=
   count G = 2 ^ (Fintype.card R + 1)
 
-end DegreeTwo
-
-end
-
-noncomputable section
-open Classical
-namespace DegreeTwo
-
-variable {R : Type} [Fintype R]
-
-/-- Labels of row `r` adjacent to `u`. -/
-def hits (G : Graph R) (r : R) (u : Vertex R) : Finset Label :=
-  Finset.univ.filter fun a => G.adj u (r, a)
-
-/-- Labels with two neighbours in row `r`. -/
-def donors (G : Graph R) (r : R) : Finset (Vertex R) :=
-  Finset.univ.filter fun u => (hits G r u).card = 2
-
-/-- No donor; or two or three donors hitting distinct pairs that cover exactly
-three labels (two pairs sharing a label, or the three pairs of a triangle). -/
-def AllowedDonors (G : Graph R) (r : R) : Prop :=
-  donors G r = ∅ ∨
-  (((donors G r).card = 2 ∨ (donors G r).card = 3) ∧
-    Set.InjOn (hits G r) (donors G r) ∧
-    ((donors G r).biUnion (hits G r)).card = 3)
-
-/-- The bound for every graph with `n` rows. -/
-def BoundAt (n : ℕ) : Prop :=
-  ∀ (R : Type) [Fintype R] (G : Graph R), Fintype.card R = n → Bound G
-
-/-- **One, two and three rows.** -/
-theorem bound_small (G : Graph R) (h1 : 1 ≤ Fintype.card R) (h3 : Fintype.card R ≤ 3) :
-    Bound G := by
+/-- **Rings are sharp.** A ring on at least three rows has exactly `2 ^ (n + 1)` independent
+transversals. -/
+theorem ring_sharp {G : Graph R} [Fintype R] (hn : 3 ≤ Fintype.card R) (h : Ring G) : Sharp G := by
   sorry
 
-/-- **One-row donor restriction**, with full case coverage. If the bound holds
-for every graph on the other rows and fails for `G`, the donors to every row are
-as in `AllowedDonors`. -/
-theorem one_row_restriction (G : Graph R) (r : R)
-    (hs : ∀ G' : Graph ↥(({r} : Finset R)ᶜ), Bound G') (hG : ¬ Bound G) :
-    AllowedDonors G r := by
+variable [Fintype R]
+
+/-- **The bound.** At least `2 ^ (n + 1)` independent transversals. -/
+theorem bound [Nonempty R] (G : Graph R) : Bound G := by
   sorry
 
-/-- **A smallest counterexample**, as far as formalized: at least four rows,
-and the donor restriction in every row. -/
-theorem minimal_counterexample (h : ∃ n, 1 ≤ n ∧ ¬ BoundAt n) :
-    ∃ (R : Type) (_ : Fintype R) (G : Graph R),
-      4 ≤ Fintype.card R ∧ ¬ Bound G ∧
-      (∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m) ∧
-      ∀ r, AllowedDonors G r := by
+/-- **Equality.** With at least three rows the minimum is attained exactly by the rings. -/
+theorem sharp_iff_ring (G : Graph R) (h3 : 3 ≤ Fintype.card R) : Sharp G ↔ Ring G := by
+  sorry
+
+open OMA.S_independent_transversals_count_at_twice_maximum_degree in
+/-- The Left to Solve statement at `d = 2`. -/
+theorem catalogue (n : ℕ) (hn : 1 ≤ n) (G : SimpleGraph (Fin n × Fin (2 * 2)))
+    (hdeg : ∀ v, degree G v ≤ 2) : 2 * 2 ^ n ≤ transversalCount n 2 G := by
+  sorry
+
+/-- The proper colourings of `G` with a colour from the list `L v` for every vertex `v`. -/
+def ListColouring {C : Type} (G : SimpleGraph R) (L : R → Finset C) : Type :=
+  {f : R → C // (∀ v, f v ∈ L v) ∧ ∀ v w, G.Adj v w → f v ≠ f w}
+
+/-- **List colourings.** With lists of four colours, each colour of a vertex in the lists of at most
+two neighbours, there are at least `2 ^ (n + 1)` proper colourings. -/
+theorem listColouring_lower {C : Type} [Nonempty R] (G : SimpleGraph R) (L : R → Finset C)
+    (h4 : ∀ v, (L v).card = 4)
+    (hd : ∀ v, ∀ c ∈ L v, {w | G.Adj v w ∧ c ∈ L w}.ncard ≤ 2) :
+    2 ^ (Fintype.card R + 1) ≤ Nat.card (ListColouring G L) := by
+  sorry
+
+/-- For at least three vertices there are more. -/
+theorem listColouring_gt {C : Type} (G : SimpleGraph R) (L : R → Finset C)
+    (h3 : 3 ≤ Fintype.card R) (h4 : ∀ v, (L v).card = 4)
+    (hd : ∀ v, ∀ c ∈ L v, {w | G.Adj v w ∧ c ∈ L w}.ncard ≤ 2) :
+    2 ^ (Fintype.card R + 1) < Nat.card (ListColouring G L) := by
   sorry
 
 end DegreeTwo
 
 end
-
-noncomputable section
-open Classical
-namespace DegreeTwo
-
-variable {R : Type} {G : Graph R}
-
-/-- **Rings are sharp.** A ring on at least three rows has exactly `2^(n+1)`
-independent transversals. -/
-theorem ring_sharp [Fintype R] (hn : 3 ≤ Fintype.card R) (h : Ring G) : Sharp G := by
-  sorry
-
-end DegreeTwo
-
-end
-
-namespace DegreeTwo
-open OMA.S_independent_transversals_count_at_twice_maximum_degree
-
-/-- The degree-two theorem for all `n ≥ 1`. **Not proved in Lean.** -/
-def MainBound : Prop := ∀ n, 1 ≤ n → BoundAt n
-
-/-- **Reduction to restricted graphs.** `MainBound` follows once it is proved for
-graphs with at least four rows that satisfy the donor restriction in every row,
-assuming it for fewer rows. -/
-theorem mainBound_of_restricted
-    (h : ∀ (R : Type) [Fintype R] (G : Graph R), 4 ≤ Fintype.card R →
-      (∀ m, 1 ≤ m → m < Fintype.card R → BoundAt m) →
-      (∀ r, AllowedDonors G r) → Bound G) : MainBound := by
-  sorry
-
-/-- **Link to the catalogue.** `MainBound` gives the Left to Solve inequality at
-`d = 2`. -/
-theorem catalogue_of_mainBound (h : MainBound) (n : ℕ) (hn : 1 ≤ n)
-    (G : SimpleGraph (Fin n × Fin (2 * 2))) (hdeg : ∀ v, degree G v ≤ 2) :
-    2 * 2 ^ n ≤ transversalCount n 2 G := by
-  sorry
-
-end DegreeTwo
 
 /-! ## A prescribed label need not extend `d^(n-1)` ways -/
 

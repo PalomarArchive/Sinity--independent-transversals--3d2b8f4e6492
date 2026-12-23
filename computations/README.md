@@ -1,7 +1,8 @@
 # Computer-assisted parts
 
-Nothing in this directory is verified in Lean. Each subdirectory combines a
-written argument (its `README.md`) with exact integer checks. The runs of
+The result of `degree-two/` is also proved in Lean, without these programs. The
+other results are not verified in Lean. Each subdirectory combines a written
+argument (its `README.md`) with exact integer checks. The runs of
 `degree-two/`, `six-parts/` and `eight-rows/` passed on 21 December 2026 (about 20, 25 and
 80 seconds), those of `few-rows/` on 23 December 2026 (about three minutes in all).
 

@@ -17,7 +17,7 @@ private theorem correction_step (n j : ℕ) :
     3*(j+1) * correction n j ≤ (3*(j+1) - n%3) * correction n (j+1) := by
   by_cases h : n % 3 = 0
   · simp [correction,h]
-  simp only [correction,if_neg h]
+  simp only [correction,ite_eq_right h]
   calc
     _ ≤ (3*j+1) * (1+2*(j+1)) := by nlinarith
     _ ≤ _ := Nat.mul_le_mul_right _ (by omega)

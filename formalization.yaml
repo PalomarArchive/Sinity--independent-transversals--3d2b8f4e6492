@@ -10,19 +10,16 @@ project:
     vertex has at most delta d neighbours in each other part, for an absolute
     delta > 0, and when every part contains d vertices independent across
     parts; a coin inequality and a weighted elimination step; and, for d = 2,
-    the first layer of a computer-assisted proof of the sharp bound 2^(n+1):
-    the deletion inequality, a sound certificate checker with all 1,497
-    exported certificates, the one-part donor restriction with full case
-    coverage and the reduction of the theorem to restricted graphs. The full
-    degree-two theorem is not formalized.
+    the sharp bound 2^(n+1) for every n, with equality for n >= 3 exactly for
+    the rings.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
   license_scope: >-
     Apache-2.0 covers the code: Lean sources, computations/, observations/,
-    scripts/ and paper/figures.py. CC-BY-4.0 covers the paper
-    (paper/independent-transversals.tex and .pdf), the figure paper/ring.svg
-    and the Markdown prose. See NOTICE.
+    scripts/ and paper/figures.py. CC-BY-4.0 covers the papers
+    (the .tex and .pdf files in paper/), the figure paper/ring.svg and the
+    Markdown prose. See NOTICE.
 classification:
   arxiv: ["math.CO"]
   msc2020: ["05C69", "05C35", "05C30", "05D40", "68V15", "68V05"]
@@ -55,26 +52,24 @@ status:
   scope: >-
     The theorems listed in comparator.json, stated in Challenge.lean, together
     with the further theorems whose axioms IndependentTransversals.lean
-    reports (deletion inequality, certificate soundness and the 1,497
-    certificates, elimination, batch moment bounds, switch product bounds).
-    For d = 2 only the reductions are formal: MainBound itself, the coverage
-    of two- and three-part reductions, the grouped reductions, the counting
-    certificates for 4 <= n <= 12, the entropy bound for n >= 13 and the
-    equality classification are computer-assisted and not formalized. The
-    six-part theorem, the second proof for n <= 8 and the asymptotic
-    average-degree theorem are not formalized.
+    reports (deletion inequalities, certificate soundness, the finite
+    inequalities of the entropy proof, elimination, batch moment bounds,
+    switch product bounds). For d = 2 the bound for every n and the equality
+    classification are proved, with finite checks evaluated in the kernel.
+    The theorem for four to seven parts, the second proof for n <= 8 and the
+    asymptotic average-degree theorem are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 automation:
   methods:
     - method: agent
-      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5"]
+      models: ["OpenAI GPT-6.3 Astra", "Anthropic Claude Fable 5.2", "Anthropic Claude Opus 5.5", "Anthropic Claude Opus 5.6"]
       framework: "OpenAI Codex and Claude Code"
       tool_setup: >-
         Coordinated agents developed the arguments, checked prior work, wrote
-        the Lean proofs, the exact Python and C++ checks and the paper. Lean,
-        Mathlib, Comparator, con-ron and NanoDa checked the proofs.
+        the Lean proofs, the exact Python and C++ checks and the paper. Lean
+        checked the proofs.
       prompting_notes: "Count independent transversals at twice the maximum degree, with Lean verification of everything that can be formalized."
   spend_usd: "Subscription usage, cost not separately measured."
   notes: >-
@@ -85,7 +80,7 @@ fidelity:
   divergences: >-
     The degree-two development uses its own graph type (rows of four labels,
     symmetric conflicts between rows, at most two neighbours per label);
-    catalogue_of_mainBound connects it to the Left to Solve definitions. The
+    DegreeTwo.catalogue states the bound in the Left to Solve definitions. The
     uniform count works with states (finite sets of labels) and closed
     families; uniform_count and component_count are stated with the
     catalogue's degree and transversalCount. The paper's proofs are informal
@@ -121,42 +116,38 @@ alignment:
       lean: "Transversals.Elimination.eliminate"
       module: "Transversals.Elimination"
       status: proved
-    - source: "paper, Theorem 5.2"
-      lean: "DegreeTwo.bound_small"
-      module: "DegreeTwo.Small"
+    - source: "degree-two paper, Theorem 1.1"
+      lean: "DegreeTwo.bound"
+      module: "DegreeTwo.Theorems"
       status: proved
-    - source: "paper, Theorem 5.3"
+    - source: "degree-two paper, Theorem 1.1"
+      lean: "DegreeTwo.sharp_iff_ring"
+      module: "DegreeTwo.Theorems"
+      status: proved
+    - source: "degree-two paper, Theorem 1.1"
+      lean: "DegreeTwo.catalogue"
+      module: "DegreeTwo.Theorems"
+      status: proved
+    - source: "list-colouring form of Theorem 1.1 of the degree-two paper"
+      lean: "DegreeTwo.listColouring_lower"
+      module: "DegreeTwo.Theorems"
+      status: proved
+    - source: "list-colouring form of Theorem 1.1 of the degree-two paper"
+      lean: "DegreeTwo.listColouring_gt"
+      module: "DegreeTwo.Theorems"
+      status: proved
+    - source: "degree-two paper, Theorem 1.1"
       lean: "DegreeTwo.ring_sharp"
       module: "DegreeTwo.Ring"
       status: proved
-    - source: "paper, Theorem 5.4"
+    - source: "degree-two paper, Lemma 4.1"
       lean: "DegreeTwo.Delete.deletion"
       module: "DegreeTwo.Delete"
       status: proved
-    - source: "paper, Theorem 5.5"
-      lean: "DegreeTwo.Cert.listed_reduction"
-      module: "DegreeTwo.Cert.All"
-      status: proved
-    - source: "paper, Theorem 5.6"
+    - source: "degree-two paper, Lemma 4.2"
       lean: "DegreeTwo.one_row_restriction"
       module: "DegreeTwo.OneRow"
       status: proved
-    - source: "paper, Theorem 5.7"
-      lean: "DegreeTwo.minimal_counterexample"
-      module: "DegreeTwo.OneRow"
-      status: proved
-    - source: "paper, Theorem 5.7"
-      lean: "DegreeTwo.mainBound_of_restricted"
-      module: "DegreeTwo.Main"
-      status: proved
-    - source: "paper, Theorem 5.7"
-      lean: "DegreeTwo.catalogue_of_mainBound"
-      module: "DegreeTwo.Main"
-      status: proved
-    - source: "paper, Computer-assisted theorem 5.1"
-      lean: "DegreeTwo.MainBound"
-      module: "DegreeTwo.Main"
-      status: stated
     - source: "paper, Theorem 6.1"
       lean: "PinExample.counterexample"
       module: "PinExample"

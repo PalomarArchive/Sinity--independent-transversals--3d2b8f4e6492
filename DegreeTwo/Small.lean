@@ -1,6 +1,6 @@
 module
 
-public import DegreeTwo.Basic
+public import DegreeTwo.Delete
 
 @[expose] public section
 
@@ -13,13 +13,6 @@ namespace DegreeTwo
 variable {R : Type} [Fintype R]
 
 namespace Few
-
-lemma ncard_eq_sum {V : Type} [Fintype V] (P : V → Prop) :
-    {y | P y}.ncard = ∑ y, if P y then 1 else 0 := by
-  rw [← Set.fintypeCard_eq_ncard]
-  change Fintype.card {y // P y} = _
-  rw [Fintype.card_subtype, ← Finset.sum_filter]
-  simp
 
 /-- Choices through two prescribed labels in distinct rows. -/
 lemma card_through (u v : Vertex R) (huv : u.1 ≠ v.1) :
@@ -115,7 +108,7 @@ theorem bound_small (G : Graph R) (h1 : 1 ≤ Fintype.card R) (h3 : Fintype.card
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun p _ => ?_
             by_cases hp : G.adj p.1 p.2
-            · simp only [hp, true_and, if_true]
+            · simp only [hp, true_and, ite_true]
               rw [Finset.card_eq_sum_ones, Finset.sum_filter]
               simp [T]
             · simp [hp]
@@ -124,7 +117,7 @@ theorem bound_small (G : Graph R) (h1 : 1 ≤ Fintype.card R) (h3 : Fintype.card
           4 ^ (Fintype.card R - 2) * (if G.adj p.1 p.2 then 1 else 0) := by
       intro p
       by_cases hp : G.adj p.1 p.2
-      · simp only [hp, if_true, mul_one]
+      · simp only [hp, ite_true, mul_one]
         exact card_through p.1 p.2 (G.cross hp)
       · simp [hp]
     have hE : ∑ p : Vertex R × Vertex R, (if G.adj p.1 p.2 then 1 else 0) ≤
@@ -135,7 +128,7 @@ theorem bound_small (G : Graph R) (h1 : 1 ≤ Fintype.card R) (h3 : Fintype.card
             apply Finset.sum_le_sum
             intro u _
             have := G.cap u
-            rw [ncard_eq_sum] at this
+            rw [Delete.ncard_eq_sum] at this
             exact this
         _ = 8 * Fintype.card R := by
             simp [Vertex, Label, Fintype.card_prod]

@@ -69,7 +69,7 @@ theorem risk_sum (hd : 1 ≤ d) (hG : Bounded G) (a : V n D) :
       refine sum_le_sum fun b _ => ?_
       by_cases he : a = b
       · subst b
-        simp only [risk,prob,G.irrefl,if_false,avg_const]
+        simp only [risk,prob,G.irrefl,ite_false,avg_const]
         exact avg_nonneg fun _ => by unfold fraction; positivity
       · unfold risk prob point
         refine le_of_eq ?_
@@ -91,14 +91,14 @@ private theorem probeBound (G : SimpleGraph (V n d)) (a b : V n D) (v : V n d)
     (r : Option (Fin n)) (i : V n D) :
     avg (probe G a b v r i) ≤ if within r i then fraction G v i.1 else 0 := by
   by_cases h : within r i
-  · rw [if_pos h, ← adjacentMean]
+  · rw [ite_eq_left h, ← adjacentMean]
     apply avg_mono
     intro x
     unfold probe
     split
-    next he => rw [if_pos he.2.2.2]
+    next he => rw [ite_eq_left he.2.2.2]
     next => split <;> simp
-  · simp only [probe,h,false_and,and_false,if_false,avg]
+  · simp only [probe,h,false_and,and_false,ite_false,avg]
     simp
 
 theorem probe_mean (hd : 1 ≤ d) (hD : 1 ≤ D) (hG : Bounded G)
@@ -114,7 +114,7 @@ theorem probe_mean (hd : 1 ≤ d) (hD : 1 ≤ D) (hG : Bounded G)
     have hD' : (0:ℝ) < D := by exact_mod_cast hD
     rw [Fintype.sum_prod_type]
     simp only [within,reduceCtorEq,false_or,Option.some.injEq,sum_const,
-      card_univ,Fintype.card_fin,nsmul_eq_mul,← mul_sum,sum_ite_eq,mem_univ,if_true,
+      card_univ,Fintype.card_fin,nsmul_eq_mul,← mul_sum,sum_ite_eq,mem_univ,ite_true,
       Nat.cast_mul,Nat.cast_ofNat,fraction]
     calc
       _ ≤ 2*(D : ℝ) * ((L*d/(2*D))/(2*d)) :=

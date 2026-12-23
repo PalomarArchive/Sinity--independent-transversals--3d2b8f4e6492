@@ -13,8 +13,10 @@ namespace DegreeTwo.Delete
 
 variable {R : Type} [Fintype R]
 
+/-- A vertex of the rows `S` as a vertex of all rows. -/
 def includeV {S : Finset R} (x : Vertex ↥S) : Vertex R := (x.1.val, x.2)
 
+/-- The number of neighbours of `x` in the relation `A`. -/
 def deg {V : Type} [Fintype V] (A : V → V → Prop) (x : V) : ℕ :=
   ∑ y, if A x y then 1 else 0
 
@@ -50,6 +52,7 @@ structure Move (G : Graph R) (D : Finset R) where
 
 variable {G : Graph R} {D : Finset R}
 
+/-- The graph on the remaining rows after the move `M`. -/
 def rewire (M : Move G D) : Graph ↥(Dᶜ) where
   adj x y := G.adj (includeV x) (includeV y) ∨ M.add x y
   symm := fun h => h.imp (fun e => G.symm e) (fun e => M.symm e)
@@ -91,7 +94,7 @@ theorem move_budget (M : Move G D) :
   rw [rev, add_comm, ← Finset.sum_add_distrib]
   refine le_trans (Finset.sum_le_sum fun y _ => split_cap G D (includeV y)) ?_
   simp [Vertex, Label, Fintype.card_prod]
-  <;> omega
+  omega
 
 /-! ## The deletion inequality -/
 

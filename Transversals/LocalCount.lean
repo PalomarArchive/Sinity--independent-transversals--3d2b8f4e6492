@@ -19,8 +19,8 @@ private theorem restrict_bound {ι α : Type} [Fintype ι] [Fintype α] (P : (ι
   refine avg_mono ?_
   intro u
   by_cases hu : P u
-  · simpa only [if_pos hu,mul_one] using hb u hu
-  · simp only [if_neg hu,mul_zero]
+  · simpa only [ite_eq_left hu,mul_one] using hb u hu
+  · simp only [ite_eq_right hu,mul_zero]
     exact hf u
 
 theorem at_scale {n d D : ℕ} {L : ℝ} {G : SimpleGraph (V n d)}

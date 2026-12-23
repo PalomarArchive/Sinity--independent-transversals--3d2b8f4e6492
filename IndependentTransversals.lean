@@ -7,8 +7,8 @@ public import Transversals.Elimination
 public import Transversals.LoadMoment
 public import Transversals.Switch
 public import DegreeTwo
-public import DegreeTwo.Cert.All
 public import PinExample
+public import RingExamples
 
 @[expose] public section
 
@@ -22,8 +22,9 @@ their definitions, in `Challenge.lean`.
   component under single-row changes; the sharp count under a small local
   degree; independent halves; the coin inequality and binary elimination; the
   conditional moment bounds of the batch argument; simultaneous switches.
-* `DegreeTwo`: the parts of the computer-assisted degree-two theorem that are
-  kernel-checked. The full degree-two theorem is **not** proved here.
+* `DegreeTwo`: at maximum degree two, at least `2 ^ (n + 1)` independent transversals for every
+  `n ≥ 1`, with equality for `n ≥ 3` exactly for the rings. Finite checks run in the kernel.
+* `RingExamples`: the ring for every `d`, rows of other sizes, and further examples.
 * `PinExample`: three rows with no prescribed label extendable in `2^(n-1)`
   ways.
 -/
@@ -44,19 +45,29 @@ their definitions, in `Challenge.lean`.
 #print axioms Transversals.Switch.product_bound
 #print axioms Transversals.Switch.product_bound_half
 #print axioms Transversals.Switch.exists_product_bound
--- Degree two: verified components only
-#print axioms DegreeTwo.bound_small
+-- Maximum degree two
+#print axioms DegreeTwo.mainBound
+#print axioms DegreeTwo.bound
+#print axioms DegreeTwo.sharp_iff_ring
+#print axioms DegreeTwo.catalogue
+#print axioms DegreeTwo.degreeTwoBound
+#print axioms DegreeTwo.listColouring_lower
+#print axioms DegreeTwo.listColouring_gt
 #print axioms DegreeTwo.ring_sharp
+#print axioms DegreeTwo.Entropy.finiteChecks
+#print axioms DegreeTwo.boundAt_small
+#print axioms DegreeTwo.sharp_iff_ring_small
 #print axioms DegreeTwo.Delete.deletion
+#print axioms DegreeTwo.GroupedDeletion.deletion_grouped
 #print axioms DegreeTwo.Cert.sound
-#print axioms DegreeTwo.Cert.bound_of_cert
-#print axioms DegreeTwo.Cert.listed_ok
-#print axioms DegreeTwo.Cert.listed_length
-#print axioms DegreeTwo.Cert.listed_reduction
-#print axioms DegreeTwo.OneRow.all_pairings
 #print axioms DegreeTwo.one_row_restriction
-#print axioms DegreeTwo.minimal_counterexample
-#print axioms DegreeTwo.mainBound_of_restricted
+#print axioms DegreeTwo.link_cases
+#print axioms DegreeTwo.donor_two_link
+#print axioms DegreeTwo.nine_cycle_cases
+#print axioms DegreeTwo.Entropy.chain_subsets
+#print axioms DegreeTwo.Entropy.Scheme.bound
+#print axioms DegreeTwo.Equality.ring_of_delete
+#print axioms DegreeTwo.Equality.not_tight
 #print axioms DegreeTwo.catalogue_of_mainBound
 -- A prescribed label need not extend
 #print axioms PinExample.counterexample

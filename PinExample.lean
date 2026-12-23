@@ -28,6 +28,9 @@ labels among `0, 1, 2` of row `2` that differ from them. Every label has at
 most two neighbours and there are no edges inside a row. The label `(0,0)`
 extends in only `3 < 4 = 2^(3-1)` ways; the other labels of row `0` extend in
 `10` ways each, so the total is `33 ≥ 2·2^3`.
+
+The example was described earlier by hjamet (Left to Solve, note 2885512); the Lean
+proof is new here.
 -/
 
 namespace PinExample

@@ -23,7 +23,7 @@ private theorem cover_weight {α ι : Type} [Fintype α] (w : α → ℝ) (hw : 
       refine sum_le_sum fun a ha => ?_
       obtain ⟨c,hc,he⟩ := hc a ha
       have h := single_le_sum (f := f a) (fun b _ => hf a b) hc
-      simpa only [f,if_pos he] using h
+      simpa only [f,ite_eq_left he] using h
     _ ≤ ∑ a, ∑ c ∈ C, f a c :=
       sum_le_sum_of_subset_of_nonneg (subset_univ _) fun a _ _ =>
         sum_nonneg fun c _ => hf a c

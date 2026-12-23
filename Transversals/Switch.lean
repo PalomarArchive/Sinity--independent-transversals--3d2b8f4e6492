@@ -63,10 +63,10 @@ private lemma expansion (i : ι) (y : ι → ℝ) :
   rw [he, mul_sum]
   refine (sum_congr rfl ?_).trans (sum_subset (powerset_mono.mpr ht) ?_)
   · intro s hs
-    rw [if_pos (mem_powerset.mp hs)]
+    rw [ite_eq_left (mem_powerset.mp hs)]
     ring
   · intro s _ hs
-    rw [if_neg (mt mem_powerset.mpr hs), zero_mul]
+    rw [ite_eq_right (mt mem_powerset.mpr hs), zero_mul]
 
 /-- A switched row contributes its coefficient. A retained row contributes
 only to the empty subset. -/
@@ -79,7 +79,7 @@ private lemma row (i : ι) (y : ι → Bool) :
       ∑ s ∈ (inputs D T i).powerset,
         lead D T w x i s (y i) * ∏ j ∈ s, (bit (y j) - x j) := by
   by_cases hy : y i = true
-  · simpa only [lead, hy, if_true] using expansion D T w x i (fun j => bit (y j))
+  · simpa only [lead, hy, ite_true] using expansion D T w x i (fun j => bit (y j))
   · simp [lead, hy, ite_mul]
 
 private lemma moment {p f : ℝ} (hp : 0 ≤ p) (hf : 0 ≤ f)

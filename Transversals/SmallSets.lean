@@ -23,7 +23,7 @@ theorem small_sets {n d : ℕ} {p k : ℝ} (hp : 0 ≤ p) (hk : 2 ≤ k)
       using (prod_add_one (f := fun _ : V n d => p/r) univ).symm
   have hexp : (p/r + 1)^(n*(2*d)) ≤ (Real.exp 2)^n := by
     refine (pow_le_pow_left₀ (by positivity) (Real.add_one_le_exp (p/r)) _).trans ?_
-    rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, Real.exp_le_exp]
+    rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul, Real.exp_le_exp]
     push_cast
     rw [← mul_assoc, ← mul_div_assoc, div_le_iff₀ hr']
     unfold r
@@ -50,7 +50,7 @@ theorem avoid_prob {n d j : ℕ} (hd : 1 ≤ d) (U : State n d)
     (1-prob d j) ^ U.card ≤ (Real.exp (-(rate j * delta j / 2))) ^ n := by
   have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
   have hr : 0 ≤ rate j := by unfold rate; positivity
-  rw [prob, sub_sub_cancel, ← Real.exp_nat_mul, ← Real.exp_nat_mul, Real.exp_le_exp,
+  rw [prob, sub_sub_cancel, ← Real.exp_natCast_mul, ← Real.exp_natCast_mul, Real.exp_le_exp,
     mul_neg, mul_neg, neg_le_neg_iff, ← mul_div_assoc, ← mul_div_assoc]
   apply (div_le_div_iff₀ (by norm_num : (0:ℝ) < 2) (by positivity)).mpr
   linarith [mul_le_mul_of_nonneg_right hu hr]

@@ -79,7 +79,7 @@ theorem bern_event (hp : 0 ≤ p) (hp1 : p ≤ 1) (T U : Finset α) :
         · simp [a,b,hv,disjoint_left.mp hTU.symm hv]
   · have hnone (P : Finset α) : ¬(T ⊆ P ∧ Disjoint P U) :=
       fun h => hTU (h.2.mono_left h.1)
-    simp only [sum_filter,hnone,if_false,sum_const_zero]
+    simp only [sum_filter,hnone,ite_false,sum_const_zero]
     exact mul_nonneg (pow_nonneg hp _) (pow_nonneg (sub_nonneg.mpr hp1) _)
 
 end Transversals

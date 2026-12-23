@@ -79,7 +79,7 @@ theorem spread_step {d j m b : ℕ} (hd : 4096 ≤ d) (hj : j < K) (hb : b ≤ m
   have hu := mul_le_mul_of_nonneg_right (local_average d j) (Nat.cast_nonneg b : (0:ℝ) ≤ b)
   apply le_trans _ (mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (exp_pos _).le (single hd hj) b) (exp_pos _).le)
-  rw [← exp_nat_mul,← exp_add,exp_le_exp,Nat.cast_sub hb]
+  rw [← exp_natCast_mul,← exp_add,exp_le_exp,Nat.cast_sub hb]
   linarith only [ht,hu]
 
 theorem spread_start {d n : ℕ} (hd : 4096 ≤ d) (hn : 2 ≤ n) :

@@ -21,7 +21,7 @@ private theorem colorMean (hG : ∀ v, 1000 * (univ.filter (G.Adj v)).card ≤ 1
     (∑ i, avg (colorWeight G j i)) ≤ 1001 * (d : ℝ) / 1000 / K := by
   have degree : 1000 * (∑ i, (nbrs G j.1 i).card) ≤ 1001*d := by
     simpa only [nbrs, V, card_filter, Fintype.sum_prod_type] using hG j.1
-  simp only [avg, colorWeight, sum_ite_eq', mem_univ, if_true, Fintype.card_fin, div_eq_mul_inv, ← sum_mul]
+  simp only [avg, colorWeight, sum_ite_eq', mem_univ, ite_true, Fintype.card_fin, div_eq_mul_inv, ← sum_mul]
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   have hdeg : 1000 * (∑ i, ((nbrs G j.1 i).card : ℝ)) ≤ 1001 * (d : ℝ) := by
     exact_mod_cast degree

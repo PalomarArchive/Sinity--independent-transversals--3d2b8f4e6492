@@ -31,7 +31,8 @@ theorem prob_union {P Q R : (ι → α) → Prop} (h : ∀ u, P u → Q u ∨ R 
   apply avg_mono
   intro u
   split_ifs <;> norm_num
-  all_goals specialize h u; tauto
+  specialize h u
+  tauto
 
 theorem avg_sum {δ Ω : Type} [Fintype Ω] (J : Finset δ) (f : δ → Ω → ℝ) :
     avg (fun u => ∑ j ∈ J, f j u) = ∑ j ∈ J, avg (f j) := by

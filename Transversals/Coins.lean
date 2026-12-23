@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Tactic.Linarith
@@ -24,7 +24,7 @@ theorem pairProduct_insert (s : Finset ι) (f : ι → ι → ℝ) (hf : ∀ i j
     {i : ι} (hi : i ∉ s) :
     pairProduct (insert i s) f = (∏ j ∈ s, f i j) * pairProduct s f := by
   unfold pairProduct
-  simp only [prod_filter, prod_insert hi, lt_irrefl, if_false, one_mul, prod_mul_distrib]
+  simp only [prod_filter, prod_insert hi, lt_irrefl, ite_false, one_mul, prod_mul_distrib]
   rw [← mul_assoc, ← prod_mul_distrib]
   congr 1
   refine prod_congr rfl fun j hj => ?_
@@ -82,8 +82,8 @@ private lemma contract {x y z w : ℝ} (h : Good x y) (g : Good z w)
   have hw : 0 ≤ 1-w := by linarith [g.1, g.2.2]
   let c := min 1 ((1-x)*(1-z)+(1-y)*(1-w))
   obtain ⟨u,v,huv,hA,hB⟩ := scale (mul_nonneg hx hz) (mul_nonneg hy hw)
-    (mul_le_one₀ (sub_le_self _ h.1) hz (sub_le_self _ g.1))
-    (mul_le_one₀ (sub_le_self _ h.2.1) hw (sub_le_self _ g.2.1))
+    ((mul_le_of_le_one_right hx (sub_le_self _ g.1)).trans (sub_le_self _ h.1))
+    ((mul_le_of_le_one_right hy (sub_le_self _ g.2.1)).trans (sub_le_self _ h.2.1))
   have hd : 1 - x*w - y*z ≤ c := by
     apply le_min
     · linarith [mul_nonneg h.1 g.2.1, mul_nonneg h.2.1 g.1]
@@ -131,8 +131,8 @@ private lemma replaceCoin (s : Finset ι) (a b : ι → ℝ) {i : ι} (hi : i �
       (1-u) * (∏ k ∈ s, (1-a k)) + (1-v) * ∏ k ∈ s, (1-b k) := by
   let A := fun k => if k = i then u else a k
   let B := fun k => if k = i then v else b k
-  have hA (k) (hk : k ∈ s) : A k = a k := if_neg (ne_of_mem_of_not_mem hk hi)
-  have hB (k) (hk : k ∈ s) : B k = b k := if_neg (ne_of_mem_of_not_mem hk hi)
+  have hA (k) (hk : k ∈ s) : A k = a k := ite_eq_right (ne_of_mem_of_not_mem hk hi)
+  have hB (k) (hk : k ∈ s) : B k = b k := ite_eq_right (ne_of_mem_of_not_mem hk hi)
   have hg : ∀ k ∈ insert i s, Good (A k) (B k) := by
     intro k hk
     rcases mem_insert.mp hk with rfl | hk
@@ -145,7 +145,7 @@ private lemma replaceCoin (s : Finset ι) (a b : ι → ℝ) {i : ι} (hi : i �
     simp only [hA j hj, hB j hj, hA k hk', hB k hk']
   have H := ih A B hg
   rw [coins_insert s A B hi, eq, prod_insert hi, prod_insert hi,
-    show A i = u from if_pos rfl, show B i = v from if_pos rfl] at H
+    show A i = u from ite_eq_left rfl, show B i = v from ite_eq_left rfl] at H
   simpa +contextual only [hA, hB] using H
 
 private lemma step (s : Finset ι) (a b : ι → ℝ) {i j : ι}

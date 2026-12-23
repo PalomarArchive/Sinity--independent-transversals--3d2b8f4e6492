@@ -153,7 +153,7 @@ private lemma charge {f : Fin n → Fin (2*d)} {s : Finset (Fin n)}
   · simp [hki]
   by_cases hkj : k = j
   · simp [hkj, hne.symm]
-  rw [if_neg hki, if_neg hkj]
+  rw [ite_eq_right hki, ite_eq_right hkj]
   have hp := (box_iff A).mp hf
   have his := (hp i).mp hi
   have hk : k ∈ s ↔ j ∈ s := by

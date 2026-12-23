@@ -9,11 +9,9 @@ public import Catalogue
 /-!
 # The Left to Solve statement at `d = 2`
 
-The two definitions are copied verbatim from
-`statements/independent-transversals-count-at-twice-maximum-degree.lean`.
+The two definitions of the statement are in `Catalogue.lean`.
 `catalogue_of_bound` reduces the catalogue inequality at `d = 2` to `Bound`.
 -/
-
 
 noncomputable section
 open Classical

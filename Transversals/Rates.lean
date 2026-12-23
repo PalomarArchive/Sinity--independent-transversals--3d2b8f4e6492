@@ -24,14 +24,14 @@ private theorem initial_error : 32400 * Real.exp (-13) ≤ 1/6 := by
   rw [Real.exp_neg,← div_eq_mul_inv,div_le_iff₀ (Real.exp_pos _)]
   have he : (2.7 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
   have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2.7) he 13
-  rw [← Real.exp_nat_mul] at h
+  rw [← Real.exp_natCast_mul] at h
   norm_num at h
   linarith only [h]
 
 private theorem error_ratio : 9 * Real.exp (-6) ≤ 1/2 := by
   rw [Real.exp_neg,← div_eq_mul_inv,div_le_iff₀ (Real.exp_pos _)]
   have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) Real.exp_one_gt_two.le 6
-  rw [← Real.exp_nat_mul] at h
+  rw [← Real.exp_natCast_mul] at h
   norm_num at h
   linarith only [h]
 
@@ -57,7 +57,7 @@ theorem stage_error (j : ℕ) :
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       exact Real.exp_le_exp.mpr (by linarith only [exponent_bound j])
     _ = (32400 * Real.exp (-13)) * (9 * Real.exp (-6))^j := by
-      rw [Real.exp_add,Real.exp_nat_mul,mul_pow]
+      rw [Real.exp_add,Real.exp_natCast_mul,mul_pow]
       ring
     _ ≤ err j := mul_le_mul initial_error
       (pow_le_pow_left₀ (by positivity) error_ratio j) (by positivity) (by norm_num)

@@ -17,7 +17,7 @@ theorem exists_size : ∃ (D : ℕ) (L : ℝ), Size D L ∧ (D:ℝ) ≤ L^2 := b
   have he : (10:ℝ)^16 ≤ exp (10^16) :=
     (le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp _)
   have hp := pow_le_pow_left₀ (by positivity) he 16
-  rw [← exp_nat_mul] at hp
+  rw [← exp_natCast_mul] at hp
   rw [neg_mul,neg_div,exp_neg,one_div,inv_le_inv₀ (exp_pos _) (by positivity)]
   refine le_trans (b := ((10:ℝ)^16)^16) (by norm_num) (hp.trans ?_)
   rw [exp_le_exp]

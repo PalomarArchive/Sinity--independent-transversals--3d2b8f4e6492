@@ -1,7 +1,7 @@
 module
 
 public import Transversals.Coins
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -94,9 +94,9 @@ theorem remove_bounds (i) (x : α i) (j) (y : α j) (hij : i ≠ j) :
   obtain ⟨ht,ht'⟩ := h.range i x j y hij
   obtain ⟨hc,hc'⟩ := h.opposite_bounds i x j y
   unfold opposite at hc hc' ⊢
-  rw [remove,if_neg hij,sub_sub]
-  exact ⟨sub_nonneg.mpr (mul_le_one₀ (sub_le_self _ ht) (sub_nonneg.mpr hc')
-    (sub_le_self _ hc)),sub_le_self _ (mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hc')),
+  rw [remove,ite_eq_right hij,sub_sub]
+  exact ⟨sub_nonneg.mpr ((mul_le_of_le_one_right (sub_nonneg.mpr ht')
+    (sub_le_self _ hc)).trans (sub_le_self _ ht)),sub_le_self _ (mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hc')),
     by linarith [mul_nonneg ht hc]⟩
 
 /-- Extending the payment to the whole set of rows is an upper bound.
@@ -136,7 +136,7 @@ theorem valid : Valid m (remove t a b) where
   mass := h.mass
   range i x j y hij := ⟨(h.remove_bounds i x j y hij).1,(h.remove_bounds i x j y hij).2.1⟩
   symm i x j y hij := by
-    rw [remove,remove,if_neg hij,if_neg hij.symm,h.symm i x j y hij]
+    rw [remove,remove,ite_eq_right hij,ite_eq_right hij.symm,h.symm i x j y hij]
     ring
   bound i x := (h.degree_le i x).trans (h.bound i x)
 
@@ -175,7 +175,7 @@ theorem weight_remove (f : ∀ i, α i) :
   rw [← prod_mul_distrib]
   apply prod_congr rfl
   intro j hj
-  rw [remove,if_neg (mem_filter.mp hj).2.ne,sub_sub_cancel]
+  rw [remove,ite_eq_right (mem_filter.mp hj).2.ne,sub_sub_cancel]
 
 /-- For each fixed assignment the new weight is at most the
 sum of the two original completion weights. -/

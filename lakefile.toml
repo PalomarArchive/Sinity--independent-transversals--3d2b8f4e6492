@@ -13,4 +13,4 @@ roots = ["Challenge"]
 
 [[lean_lib]]
 name = "IndependentTransversals"
-roots = ["IndependentTransversals", "Catalogue", "Transversals", "DegreeTwo", "PinExample"]
+roots = ["IndependentTransversals", "Catalogue", "Transversals", "DegreeTwo", "PinExample", "RingExamples"]

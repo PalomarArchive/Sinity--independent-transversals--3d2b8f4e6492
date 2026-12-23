@@ -79,7 +79,7 @@ lemma testBit_selMask (P : ℕ → Prop) :
       have ih := testBit_selMask P b j
       have hlt := selMask_lt P b
       by_cases hb : P b
-      · rw [if_pos hb, Nat.add_comm]
+      · rw [ite_eq_left hb, Nat.add_comm]
         rcases Nat.lt_trichotomy j b with hj | rfl | hj
         · rw [Nat.testBit_two_pow_add_gt hj, ih]
           exact ⟨fun h => ⟨by omega, h.2⟩, fun h => ⟨hj, h.2⟩⟩
@@ -91,7 +91,7 @@ lemma testBit_selMask (P : ℕ → Prop) :
           rw [Nat.testBit_lt_two_pow hlt']
           simp only [Bool.false_eq_true, false_iff, not_and]
           intro h; omega
-      · rw [if_neg hb, Nat.add_zero, ih]
+      · rw [ite_eq_right hb, Nat.add_zero, ih]
         constructor
         · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
         · rintro ⟨h1, h2⟩
@@ -147,7 +147,8 @@ lemma len_le_contacts (h : Realizes G D B rows f) (hwf : wf B = true) {i : ℕ}
   rw [← Finset.card_filter]
   let g : Vertex ↥D → ℕ := fun v => 4 * h.idx v.1 + v.2
   calc (B.D.getD i []).toFinset.card
-      ≤ ((Finset.univ.filter fun v : Vertex ↥D => G.adj (includeV u) (includeV v)).image g).card := by
+      ≤ ((Finset.univ.filter fun v : Vertex ↥D =>
+          G.adj (includeV u) (includeV v)).image g).card := by
         apply Finset.card_le_card
         intro a ha
         rw [List.mem_toFinset] at ha
@@ -258,7 +259,7 @@ lemma legal_glue (h : Realizes G D B rows f) {x : Choice ↥(Dᶜ)} (hx : OutLeg
     obtain ⟨hk, hrow⟩ := h.idx_spec ⟨r, hr⟩
     have hc4 := (c (h.idx ⟨r, hr⟩)).isLt
     refine ⟨4 * h.idx ⟨r, hr⟩ + c (h.idx ⟨r, hr⟩), mem_gen_of_lt c hk, by omega, ?_⟩
-    simp only [glue, dif_pos hr, lab]
+    simp only [glue, dite_eq_left hr, lab]
     refine Prod.ext ?_ ?_
     · show r = rows ((4 * h.idx ⟨r, hr⟩ + c (h.idx ⟨r, hr⟩)) / 4)
       rw [show (4 * h.idx ⟨r, hr⟩ + (c (h.idx ⟨r, hr⟩) : ℕ)) / 4 = h.idx ⟨r, hr⟩ by omega, hrow]
@@ -327,7 +328,7 @@ lemma countC_le_ext (h : Realizes G D B rows f) {x : Choice ↥(Dᶜ)} (hx : Out
         · exact legal_glue h hx hleg (by simpa using hP)
         · apply gen_congr
           intro j hj
-          simp only [h.rows_mem' hj, dif_pos]
+          simp only [h.rows_mem' hj, dite_eq_left]
           rw [h.idx_eq hj]
     _ ≤ _ := Finset.card_image_le
 
@@ -382,8 +383,8 @@ theorem sound (h : Realizes G D B rows f) {mv : List WMove} {opts : List ℕ}
       by_cases hL : Legal (rewire (M i)) x
       · have hA := alive_of_legal h (es := (mv.get i).2) (fun e he => ((hbud' i).1 e he).1)
           (x := x) (fun a b hab => hL a b (Or.inr hab)) (mv.get i).1
-        rw [if_pos hL, ← hget, if_pos hA]
-      · rw [if_neg hL]
+        rw [ite_eq_left hL, ← hget, ite_eq_left hA]
+      · rw [ite_eq_right hL]
         exact Nat.zero_le _
     have hcnt := countC_le_ext h hx
     calc 2 ^ B.k * ∑ i, (if Legal (rewire (M i)) x then (mv.get i).1 else 0)

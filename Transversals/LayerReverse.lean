@@ -19,7 +19,7 @@ private def readRow (Z : State n d) (x : V n d) : V n d :=
 private theorem readRow_put (Y : State n d) {x u : V n d} (hr : x.1 = u.1) :
     readRow (put Y u) x = u := by
   have h : ∃ v ∈ put Y u, v.1 = x.1 := ⟨u,mem_insert_self _ _,hr.symm⟩
-  rw [readRow,dif_pos h]
+  rw [readRow,dite_eq_left h]
   rcases mem_insert.mp h.choose_spec.1 with he|he
   · exact he
   · exact ((mem_filter.mp he).2 (h.choose_spec.2.trans hr)).elim

@@ -1,6 +1,5 @@
 module
 
-public import DegreeTwo.Cert.Defs
 public import DegreeTwo.Cert.OneRowTable
 
 @[expose] public section
@@ -16,6 +15,7 @@ other slot used by the same outside label. Boundary index = slot.
 
 namespace DegreeTwo.Cert.OneRow
 
+/-- The slot joined to slot `s`, or `s` itself. -/
 def partner (p : List Nat) (s : Nat) : Nat := p.getD s s
 
 /-- Deleted neighbours of the outside label at slot `s` (listed at its smaller slot). -/
@@ -23,6 +23,7 @@ def slotD (p : List Nat) (s : Nat) : List Nat :=
   if partner p s == s then [s / 2]
   else if s < partner p s then [s / 2, partner p s / 2] else []
 
+/-- The boundary of one deleted row with the pairing `p`. -/
 def toB (p : List Nat) : Boundary := ⟨1, [], (List.range 8).map (slotD p), []⟩
 
 /-- The pairs of labels hit by one outside label, smaller label first. -/
@@ -45,8 +46,10 @@ def allowedAbs (p : List Nat) : Bool :=
   (((pairsOf p).length == 2 || (pairsOf p).length == 3) &&
     nodupB (pairsOf p) && labelsHit (pairsOf p) == 3)
 
+/-- The pairing as a number in base 8. -/
 def code (p : List Nat) : Nat := p.foldr (fun a c => a + 8 * c) 0
 
+/-- The pairing is set aside or has a certificate. -/
 def leaf (p : List Nat) : Bool :=
   allowedAbs p ||
   match table.lookup (code p) with
@@ -61,6 +64,7 @@ def okNext (pre : List Nat) (a : Nat) : Bool :=
     (decide (pre.length ≤ a) || pre.getD a 8 == pre.length) &&
     (List.range pre.length).all fun j => pre.getD j 8 != pre.length || j == a
 
+/-- Visit every pairing that extends `pre` by `n` slots. -/
 def enum : Nat → List Nat → Bool
   | 0, pre => leaf pre
   | n+1, pre => (List.range 8).all fun a => !okNext pre a || enum n (pre ++ [a])

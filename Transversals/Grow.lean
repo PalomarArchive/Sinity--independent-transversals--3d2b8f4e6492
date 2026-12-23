@@ -119,7 +119,7 @@ theorem grow {n d j : ℕ} {G : SimpleGraph (V n d)} {X : State n d}
   have targets (r : Fin n) : ∃ D ⊆ palettes G X r,
       D.card = if c r ∈ R then slots d j else 0 := by
     by_cases h : c r ∈ R
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact exists_subset_card_eq (hp r h)
     · exact ⟨∅, empty_subset _, by simp [h]⟩
   choose A ha ht using targets
@@ -127,7 +127,7 @@ theorem grow {n d j : ℕ} {G : SimpleGraph (V n d)} {X : State n d}
     rw [(mem_filter.mp i.property).2]
     exact hk
   let e (i : ↥(block c k)) : ↥(A i) ≃ Fin (slots d j) :=
-    Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, ht, if_pos (current i)])
+    Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, ht, ite_eq_left (current i)])
   let p : Scheme (block c k) d (slots d j) :=
     fun i => (e i).symm.toEmbedding.trans (Function.Embedding.subtype _)
   let U := univ.filter fun u => safeBatch G p A u
@@ -149,7 +149,7 @@ theorem grow {n d j : ℕ} {G : SimpleGraph (V n d)} {X : State n d}
       simp only [mem_univ, true_and, not_and]
       by_cases h : c r = k <;> simp [h]
     · intro r h
-      exact batch_palette safe r (ha r) ((ht r).trans (if_pos (mem_erase.mp h).2))
+      exact batch_palette safe r (ha r) ((ht r).trans (ite_eq_left (mem_erase.mp h).2))
   have disj : (U : Set (↥(block c k) → Fin (slots d j))).PairwiseDisjoint F := by
     intro u _ v _ h
     exact disjoint_left.mpr fun _ hu hv => h (batch_unique hu hv)

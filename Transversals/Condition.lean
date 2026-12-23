@@ -131,8 +131,8 @@ private theorem safeAvg_antitone {R : Finset κ} (hr : R ⊆ S)
   intro w
   by_cases hs : ∀ e ∈ S, ¬Bad e w
   · have hr' : ∀ e ∈ R, ¬Bad e w := fun e he => hs e (hr he)
-    rw [if_pos hs, if_pos hr']
-  · rw [if_neg hs]
+    rw [ite_eq_left hs, ite_eq_left hr']
+  · rw [ite_eq_right hs]
     split <;> simp [hf]
 
 theorem safeAvg_insert (e : κ) :
@@ -182,7 +182,7 @@ theorem support_budget (U : κ → Finset ι) (x : κ → ℝ) (h : ℝ)
   have hl (e : κ) : 1 - x e ≤ 1 := sub_le_self _ (hx e).1
   calc
     _ = ∏ _i ∈ J, Real.exp (-h) := by
-      rw [prod_const, ← Real.exp_nat_mul, mul_neg, mul_comm]
+      rw [prod_const, ← Real.exp_natCast_mul, mul_neg, mul_comm]
     _ ≤ ∏ i ∈ J, ∏ e ∈ univ.filter (fun e => i ∈ U e), (1 - x e) :=
       prod_le_prod₀ (fun _ _ => (Real.exp_pos _).le) (fun i _ => budget i)
     _ = ∏ e : κ, ∏ i ∈ J.filter (fun i => i ∈ U e), (1 - x e) := by

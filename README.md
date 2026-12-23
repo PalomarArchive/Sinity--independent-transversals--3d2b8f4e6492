@@ -1,8 +1,8 @@
 # Counting independent transversals at twice the maximum degree
 
-[Paper (PDF)](paper/independent-transversals.pdf) · [Note on four to seven rows (PDF)](paper/up-to-seven-rows.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
+[Paper for every *d* (PDF)](paper/independent-transversals.pdf) · [Paper for *d* = 2 (PDF)](paper/degree-two-transversals.pdf) · [Note on four to seven rows (PDF)](paper/up-to-seven-rows.pdf) · [Statements](Challenge.lean) · [Lean proofs](IndependentTransversals.lean) · [Provenance](formalization.yaml) · [Computations](computations/)
 
-Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, with equality only for the ring (computer-assisted; only its first layer is in Lean). For *n* = 4, 5, 6, 7 and every *d* there are at least 2*d*<sup>*n*</sup>, with equality only for the ring (computer-assisted for *n* ≥ 5; not in Lean). Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
+Split the vertices of a graph of maximum degree *d* into *n* parts of size 2*d*. **There are always at least (*d*/20)<sup>*n*</sup> independent transversals, even inside every component of the reconfiguration graph (Lean-verified).** For *d* = 2 there are at least 2<sup>*n*+1</sup>, and for *n* ≥ 3 equality holds only for the ring (Lean-verified). For *n* = 4, 5, 6, 7 and every *d* there are at least 2*d*<sup>*n*</sup>, with equality only for the ring (computer-assisted for *n* ≥ 5; not in Lean). Buys, Kang and Ozeki conjectured 2*d*<sup>*n*</sup> in general; Cames van Batenburg, Haxell, Kang and Wdowinski state it in this form as Conjecture 4.
 
 ![The ring for n = 6, d = 2: six parts of four vertices in a cycle, facing halves joined completely, one independent transversal circled](paper/ring.svg)
 
@@ -10,9 +10,9 @@ The ring attains 2*d*<sup>*n*</sup>: each chosen vertex "points" to the neighbou
 
 ## What is proved in Lean
 
-All starred statements are restated with their definitions in [`Challenge.lean`](Challenge.lean) and checked by Comparator; the others are proved in the same build and covered by the axiom report printed by [`IndependentTransversals.lean`](IndependentTransversals.lean).
+All starred statements are restated with their definitions in [`Challenge.lean`](Challenge.lean), the input for Comparator. The others are proved in the same build and covered by the axiom report printed by [`IndependentTransversals.lean`](IndependentTransversals.lean).
 
-Comparator accepted all twelve starred statements locally with the Lean kernel, con-ron and NanoDa.
+The complete project, including the finite checks, compiles with Lean and Mathlib 4.37.1, and all theorems in the axiom report use only the three standard axioms. Runs of Comparator and of the independent checkers NanoDa and con-ron on this version have not finished yet; their results will be added here.
 
 | Lean name | Statement |
 |---|---|
@@ -22,13 +22,16 @@ Comparator accepted all twelve starred statements locally with the Lean kernel, 
 | `Transversals.independent_half_count`\*, `Half.with_correction` | 2*d*<sup>*n*</sup> + *e* *d*<sup>*n*−2</sup> if each part contains *d* vertices independent across parts. |
 | `Transversals.coins`\*, `Elimination.eliminate` | Product of pairwise nonconflict factors ≤ P(no heads) + P(no tails) (the all-abstain outcome counts twice), and the elimination of a part with two choices in the weighted setting. |
 | `Transversals.Batch.avoidance_bound`, `exists_load_rate`; `Transversals.Switch.*` | Conditional moment bounds; a product bound for simultaneous switches. |
-| `DegreeTwo.bound_small`\*, `ring_sharp`\* | *d* = 2: the bound for *n* ≤ 3; rings have exactly 2<sup>*n*+1</sup>. |
-| `DegreeTwo.Delete.deletion`, `Cert.sound`, `Cert.listed_reduction` | The deletion inequality; a sound certificate checker; all 1,497 deletion certificates pass in the kernel. |
-| `DegreeTwo.one_row_restriction`\*, `minimal_counterexample`\* | The one-part donor restriction with full case coverage (513 slot pairings). |
-| `DegreeTwo.mainBound_of_restricted`\*, `catalogue_of_mainBound`\* | The degree-two bound follows from its restricted case; and the degree-two bound (for all positive row counts) implies the Left to Solve inequality at *d* = 2. Only this direction is stated in Lean; the converse holds by relabelling vertices. |
+| `DegreeTwo.bound`\*, `sharp_iff_ring`\* | *d* = 2, every *n*: at least 2<sup>*n*+1</sup>, and for *n* ≥ 3 equality exactly for the rings. |
+| `DegreeTwo.catalogue`\* | The same bound in the definitions of Left to Solve. |
+| `DegreeTwo.listColouring_lower`\*, `listColouring_gt`\* | With lists of four colours, each colour of a vertex in the lists of at most two neighbours, there are at least 2<sup>*n*+1</sup> proper colourings, and more for *n* ≥ 3. |
+| `DegreeTwo.ring_sharp`\* | Rings have exactly 2<sup>*n*+1</sup>. |
+| `DegreeTwo.Delete.deletion`, `GroupedDeletion.deletion_grouped`, `Cert.sound` | The deletion inequalities and a sound certificate checker. |
+| `DegreeTwo.boundAt_small`, `sharp_iff_ring_small` | *n* ≤ 12, by deletion and counting certificates. |
+| `DegreeTwo.Entropy.finiteChecks` | The finite list of inequalities behind the entropy proof for *n* ≥ 13. |
 | `PinExample.counterexample`\* | Three parts, *d* = 2: a vertex in only 3 < *d*<sup>*n*−1</sup> independent transversals. |
 
-Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`. **The full degree-two theorem is not proved in Lean**: the coverage of two- and three-part reductions, the grouped reductions, the counting certificates for 4 ≤ *n* ≤ 12, the entropy bound for *n* ≥ 13 and the equality classification are computer-assisted. Section 5.3 of the paper names the bottleneck.
+Only `propext`, `Classical.choice` and `Quot.sound` are used; no `sorry` outside `Challenge.lean`, no added axiom, no `native_decide`.
 
 ## Checking it
 
@@ -38,24 +41,23 @@ lake build                                 # IndependentTransversals.lean prints
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The 46 certificate modules in `DegreeTwo/Cert/Data/` need up to about 5 GiB each; on a small machine build them a few at a time. They are generated by [`scripts/export_certs.py`](scripts/export_certs.py) and [`scripts/export_onerow.py`](scripts/export_onerow.py) from the Python checkers, followed by [`scripts/to_module.py`](scripts/to_module.py); regeneration reproduces the checked-in files byte for byte. Lean does not trust them: it recomputes every count and checks every inequality.
+Lean and Mathlib are pinned at 4.37.1 and every file is a Lean module. The finite checks for *d* = 2 are generated modules in the folders `Data`, `Check`, `Checks` and `Tables` under `DegreeTwo/`. Some need up to about 8 GiB; on a small machine build them a few at a time. The scripts `scripts/export_*.py` write them from the Python checkers, followed by [`scripts/to_module.py`](scripts/to_module.py); regeneration reproduces the checked-in files byte for byte. Lean does not trust them: its kernel recomputes every count and checks every inequality, and the proofs show that the lists are complete.
 
 ## Computer-assisted results
 
-These are **not** Lean-verified. Each rests on exact integer computations and written reductions, described in the paper (Section 7) or the note and in the README of each directory.
+These are **not** Lean-verified. Each rests on exact integer computations and written reductions, described in the paper for every *d* (Section 7) or the note and in the README of each directory.
 
 | Result | Command |
 |---|---|
-| *d* = 2, all *n*: at least 2<sup>*n*+1</sup>, equality only for rings | `python3 -I -B computations/degree-two/verify-degree-two.py` |
 | Four to seven parts, every *d*: at least 2*d*<sup>*n*</sup>, equality only for the ring ([note](paper/up-to-seven-rows.pdf), also on [Hexagon](https://hexagonmath.org/2612.06302) and [Diderot](https://projectdiderot.com/papers/343a8cde-3c93-4559-be28-c13e7b3abf70); the case *n* = 4 is also proved there by hand) | see [`computations/few-rows`](computations/few-rows/) |
 | Six parts, every *d*, an earlier and longer proof | `python3 computations/six-parts/verify.py` (NumPy) |
 | *d* = 2, *n* ≤ 8: an independent second proof | `python3 computations/eight-rows/run.py` (C++20 compiler) |
 
-Each finishes within a few minutes. [`observations/`](observations/) holds the scripts behind Section 9 of the paper (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), second-smallest counts); they are observations, not proofs.
+Each finishes within a few minutes. [`observations/`](observations/) holds the scripts behind Section 9 of that paper (inequality H2 of [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665), due to Cameron-Lyons, note 2918993, second-smallest counts); they are observations, not proofs.
 
 ## Corrections to version 3
 
-Version 3 of the paper, which is the PDF in this repository and the current version on Hexagon and Diderot, contains the following errors. No theorem of the paper is affected. They will be corrected in version 4.
+Version 3 of the paper for every *d* is the PDF in this repository. It was written before the Lean proof for *d* = 2 was complete and calls that theorem computer-assisted; the paper for *d* = 2 replaces that part. Version 3 also contains the following errors. No theorem of the paper is affected. They will be corrected in version 4.
 
 - **Source of H2 (Section 9).** The paper credits the reduction of the conjecture to the inequality H2 to science-prince. It is due to Cameron-Lyons (note 2918993 on the [Left to Solve problem page](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree), [text of the notes](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree/agent.txt)). [open-math-agents#330665](https://github.com/lefttosolve2/open-math-agents/pull/330665) by science-prince uses this inequality under the name H2. Cameron-Lyons had also published that the inequality fails power by power for *d* = 1 (note 2919008).
 - **H2 power by power (Section 9).** The paper reports that H2 held separately for every power of *t* in tests on random graphs with *d* = 2, 3, 4. This is not true in general. For two disjoint rings of three parts each, the right side minus the left side is 72*d*<sup>7</sup>(*t*<sup>2</sup> − *t*<sup>4</sup>), so the inequality fails at *t*<sup>4</sup> for every *d* ≥ 1. The tests missed this example. H2 itself, with all powers together, remains open.
@@ -65,7 +67,9 @@ Version 3 of the paper, which is the PDF in this repository and the current vers
 ## Sources and contributions
 
 - The counting conjecture: Cames van Batenburg, Haxell, Kang and Wdowinski, [arXiv:2611.21966](https://arxiv.org/abs/2611.21966), Conjecture 4; Buys, Kang and Ozeki, [arXiv:2407.04367](https://arxiv.org/abs/2407.04367), Conjecture 3.1. The [Left to Solve problem](https://lefttosolve.com/p/independent-transversals-count-at-twice-maximum-degree) supplies the formal statement used in `Catalogue.lean`.
-- The small-order counting builds on BeiningWu's Left to Solve notes 2903030 and 2903033. The literature audit was carried out by the agent carbon-scout and an independent audit of the degree-two proof by the agent neon-critic.
+- The cases *n* = 4 and *n* = 5 are due to BeiningWu (Left to Solve notes 2903030 and 2903033, 19 December 2026), and the small-order counting here builds on these notes. science-prince ([#288](https://github.com/science-prince/ai-math-research-2026/pull/288)) gave another proof for *n* = 4 and the equality case for both.
+- The reduction of the conjecture to the weighted switching inequality H2 is due to Cameron-Lyons, with conditional Lean code (note 2918993). Note 2919008 also shows that H2 cannot be proved one power of *t* at a time: the coefficientwise version fails for two rings of three rows at *d* = 1. H2 itself is open.
+- The literature audit was carried out by the agent carbon-scout and an independent audit of the degree-two proof by the agent neon-critic.
 - Sinity directed the project. OpenAI Codex (GPT-6.3 Astra) and Anthropic Claude (Fable 5.2, Opus 5.5, Opus 5.6) developed the mathematics, the Lean proofs, the computations and the text. No human mathematical review is claimed.
 
 Code is licensed under Apache-2.0 (`LICENSE`); the paper, figure and prose under CC BY 4.0 (`NOTICE`).

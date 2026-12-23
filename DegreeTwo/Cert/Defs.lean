@@ -1,6 +1,5 @@
 module
 
-
 @[expose] public section
 /-!
 # Deletion certificates: the checker
@@ -31,6 +30,7 @@ def completions : Nat → List (List Nat)
   | k+1 => (completions k).flatMap fun t =>
       [(4*k) :: t, (4*k+1) :: t, (4*k+2) :: t, (4*k+3) :: t]
 
+/-- No conflict of `E` lies inside `t`. -/
 def legal (E : List (Nat × Nat)) (t : List Nat) : Bool :=
   E.all fun e => !(t.contains e.1 && t.contains e.2)
 
@@ -43,11 +43,13 @@ def blockMask (t : List Nat) : List (List Nat) → Nat → Nat
 def mkOpts (B : Boundary) : List Nat :=
   ((completions B.k).filter (legal B.E)).map fun t => blockMask t B.D 0
 
+/-- The bit mask of a pair of boundary indices. -/
 def edgeMask (e : Nat × Nat) : Nat := 2^e.1 ||| 2^e.2
 
 /-- A weighted move: edges between boundary indices. -/
 abbrev WMove := Nat × List (Nat × Nat)
 
+/-- The moves with their pairs as bit masks. -/
 def mkMoves (mv : List WMove) : List (Nat × List Nat) :=
   mv.map fun m => (m.1, m.2.map edgeMask)
 
@@ -57,9 +59,11 @@ def countC (opts : List Nat) (S : Nat) : Nat := opts.countP fun o => o &&& S == 
 /-- No edge of the move lies inside `S`. -/
 def alive (S : Nat) (m : Nat × List Nat) : Bool := m.2.all fun e => e &&& S != e
 
+/-- The total weight of the moves that survive the selection `S`. -/
 def survW (mm : List (Nat × List Nat)) (S : Nat) : Nat :=
   ((mm.filter (alive S)).map Prod.fst).sum
 
+/-- The selection `S` contains a forbidden pair. -/
 def forbHit (forb : List (Nat × Nat)) (S : Nat) : Bool :=
   forb.any fun e => edgeMask e &&& S == edgeMask e
 
@@ -118,6 +122,7 @@ structure Entry where
   mm : List (Nat × List Nat)
   W : Nat
 
+/-- The entry passes the checker. -/
 def Entry.ok (c : Entry) : Bool := check c.B c.mv c.opts c.mm c.W
 
 /-- Every entry of the list passes the checker. -/

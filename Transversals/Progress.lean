@@ -63,13 +63,13 @@ theorem new_score {X Y P : State n d} {j : ℕ} {w : V n d → ℝ}
       ring
     exact_mod_cast hr'
   have hmarked : (∏ v ∈ Y ∩ P, mark w P v) = 1 :=
-    prod_eq_one (fun v hv => if_pos (mem_inter.mp hv).2)
+    prod_eq_one (fun v hv => ite_eq_left (mem_inter.mp hv).2)
   have hc : (∏ v ∈ Y \ P, w v) =
       (6 : ℝ) ^ (Y \ P).card * ∏ v ∈ Y, mark w P v := by
     rw [← prod_inter_mul_prod_sdiff Y P, hmarked, one_mul,
         ← prod_const (s := Y \ P), ← prod_mul_distrib]
     refine prod_congr rfl fun v hv => ?_
-    simp only [mark, if_neg (mem_sdiff.mp hv).2]
+    simp only [mark, ite_eq_right (mem_sdiff.mp hv).2]
     ring
   calc
     _ ≤ ∏ v ∈ Y \ P, w v :=

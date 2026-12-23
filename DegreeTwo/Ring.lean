@@ -62,7 +62,7 @@ theorem ring_sharp [Fintype R] (hn : 3 ≤ Fintype.card R) (h : Ring G) : Sharp 
   obtain ⟨o⟩ := Fintype.card_pos_iff.mp (show 0 < Fintype.card R by omega)
   unfold Sharp count
   rw [Fintype.card_congr (ringEquiv hσ (p := p) (G := G) ha o)]
-  simp [Fintype.card_fun, pow_succ, mul_comm]
+  simp [pow_succ, mul_comm]
 
 /-- A prescribed label fixes the common direction and can be used at its row. -/
 theorem ring_realizes [Fintype R] (_hn : 3 ≤ Fintype.card R) (h : Ring G) (i : R) (a : Label) :

@@ -43,10 +43,10 @@ private lemma charge (hF : Closed G F) (hy : Y ∈ F) (hs : D ⊆ Y) (v : V n d)
   by_cases hr : v.1 ∈ rows D
   · have hb : v ∉ blockedOut G D Y := by simp [blockedOut,hr]
     have hl : v ∈ rootLabels D := mem_product.mpr ⟨hr,mem_univ _⟩
-    simp only [indicator,if_pos hl,if_neg hb]
+    simp only [indicator,ite_eq_left hl,ite_eq_right hb]
     by_cases hf : Free G Y v
     · have hd : v ∈ direct G D Y := mem_filter.mpr ⟨mem_univ _,hr,hf⟩
-      rw [if_pos hd]
+      rw [ite_eq_left hd]
       omega
     have hp := load_pos hf
     by_cases hu : load G Y v ≤ 1
@@ -64,16 +64,16 @@ private lemma charge (hF : Closed G F) (hy : Y ∈ F) (hs : D ⊆ Y) (v : V n d)
           exact hne (card_le_one.mp hu u (mem_filter.mpr ⟨huY,hadj.symm⟩) w hw)
         have hsingle : v ∈ (singles G D Y).image Prod.fst :=
           mem_image.mpr ⟨(v,w),mem_filter.mpr ⟨mem_univ _,hr,hwy,hwrow,he.symm,hfree⟩,rfl⟩
-        rw [if_pos hsingle]
+        rw [ite_eq_left hsingle]
         omega
     · omega
   · have hl : v ∉ rootLabels D := by simp [rootLabels,hr]
-    simp only [indicator,if_neg hl]
+    simp only [indicator,ite_eq_right hl]
     by_cases hb : v ∈ blockedOut G D Y
     · have hp := load_pos (mem_filter.mp hb).2.2
-      rw [if_pos hb]
+      rw [ite_eq_left hb]
       omega
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       omega
 
 theorem incidence (hG : Bounded G) (hF : Closed G F) (hy : Y ∈ F) (hs : D ⊆ Y) :

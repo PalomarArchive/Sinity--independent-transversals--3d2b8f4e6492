@@ -73,7 +73,7 @@ private theorem count_avoid {ι α κ : Type} [Fintype ι] [Fintype α] [Nonempt
   simp only [safeAvg, avg, mem_univ, forall_const, sum_boole] at hb
   have hh := (le_div_iff₀ hcard).mp hb
   rw [Fintype.card_fun, Nat.cast_pow, mul_comm, ← neg_mul, mul_comm (-h),
-    Real.exp_nat_mul, ← mul_pow] at hh
+    Real.exp_natCast_mul, ← mul_pow] at hh
   exact hh
 
 private theorem exp_two {n : ℕ} (hn : n ≤ 2) : Real.exp (h * n) ≤ 2 := by
@@ -120,7 +120,7 @@ theorem selection {d : ℕ} {L : ℝ} (hs : Scale d L) : Selection d L := by
   have hz : ∀ e, ¬ (U e).Nonempty → x e = 0 := by
     rintro (e | j) hn
     · exact (hn (hsupp e).1).elim
-    · exact if_neg hn
+    · exact ite_eq_right hn
   have hsum : ∀ i, ∑ e ∈ univ.filter (fun e => i ∈ U e), x e ≤ 1/300 := by
     intro i
     rw [sum_filter, Fintype.sum_sum_type]
@@ -130,7 +130,7 @@ theorem selection {d : ℕ} {L : ℝ} (hs : Scale d L) : Selection d L := by
     have hb : ∑ j ∈ univ.filter (fun j => i ∈ W j),
         (if (W j).Nonempty then 1 / (d:ℝ)^4 else 0) ≤ 1/900 := by
       rw [sum_congr (s₂ := univ.filter (fun j => i ∈ W j)) (g := fun _ => 1/(d:ℝ)^4)
-        rfl (fun j hj => if_pos (show (W j).Nonempty from ⟨i,(mem_filter.mp hj).2⟩)),
+        rfl (fun j hj => ite_eq_left (show (W j).Nonempty from ⟨i,(mem_filter.mp hj).2⟩)),
         sum_const, nsmul_eq_mul]
       apply load_cost hs.large
       simpa [W] using hdeg i
@@ -155,7 +155,7 @@ theorem selection {d : ℕ} {L : ℝ} (hs : Scale d L) : Selection d L := by
           (T := H) (fun _ hbad => hbad)
           (show Real.exp h * avg (load (w j)) ≤ 1*d by rw [one_mul]; exact hmean.trans hT)
           ((add_le_add_left hmean (gap*d)).trans hH) tune
-        simp only [x, Sum.elim_inr, if_pos hj]
+        simp only [x, Sum.elim_inr, ite_eq_left hj]
         exact hm.trans (mul_le_mul_of_nonneg_right hs.tail
           (safeAvg_nonneg _ _ fun _ => zero_le_one))
       · have hn : 0 ≤ Real.exp h * avg (load (w j)) :=

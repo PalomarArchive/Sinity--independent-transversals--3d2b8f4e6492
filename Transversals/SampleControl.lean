@@ -59,7 +59,7 @@ private theorem delete_control (ha' : 0 ≤ a)
       intro u
       by_cases hu : P S u
       · simp [g, hu, mono R S sdiff_subset u hu]
-      · rw [if_neg hu]
+      · rw [ite_eq_right hu]
         exact mul_nonneg (hf u) (show 0 ≤ g u by unfold g; split <;> simp)
     _ = avg f * mass (P R) := by
       rw [avg_indep J f g hdep hg, mass, restrict_indicator]
